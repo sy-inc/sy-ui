@@ -220,12 +220,12 @@
 
 /* Title */
 .toast__title {
-  @apply text-sm leading-5 font-medium text-overlay-foreground;
+  @apply text-sm leading-5 font-medium wrap-break-word text-overlay-foreground;
 }
 
 /* Description */
 .toast__description {
-  @apply text-sm text-muted;
+  @apply text-sm wrap-break-word text-muted;
 }
 
 /* Close button */
