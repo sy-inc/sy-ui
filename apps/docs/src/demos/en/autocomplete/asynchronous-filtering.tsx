@@ -1,7 +1,7 @@
 "use client";
 
 import {Autocomplete, EmptyState, Label, ListBox, SearchField, Spinner} from "@sy-inc/react";
-import {useAsyncList} from "@react-stately/data";
+import {useAsyncList} from "react-stately/useAsyncList";
 import {cn} from "tailwind-variants";
 
 interface Character {

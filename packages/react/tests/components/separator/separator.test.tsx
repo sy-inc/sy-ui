@@ -11,6 +11,19 @@ describe("Separator", () => {
     expect(screen.getByRole("separator")).toBeInTheDocument();
   });
 
+  it("renders with separator role when a custom render replaces the default hr", () => {
+    render(<Separator render={(props) => <div {...props} data-testid="custom" />} />);
+
+    expect(screen.getByRole("separator")).toBe(screen.getByTestId("custom"));
+  });
+
+  it("renders a default hr without a redundant role", () => {
+    render(<Separator data-testid="separator" />);
+
+    expect(screen.getByTestId("separator").tagName).toBe("HR");
+    expect(screen.getByTestId("separator")).not.toHaveAttribute("role");
+  });
+
   it("exposes BEM block and data-slot", () => {
     render(<Separator data-testid="separator" />);
     const separator = screen.getByTestId("separator");

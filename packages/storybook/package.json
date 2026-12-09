@@ -19,9 +19,9 @@
     "culori": "4.0.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-aria-components": "1.22.1",
+    "react-aria-components": "1.23.0",
     "react-scan": "0.5.7",
-    "tailwind-variants": "4.0.2"
+    "tailwind-variants": "4.1.0"
   },
   "devDependencies": {
     "@sy-inc/standard": "workspace:*",

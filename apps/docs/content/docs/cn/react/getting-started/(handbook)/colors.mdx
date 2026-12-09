@@ -215,6 +215,21 @@ SY INC 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
   }}
 />
 
+## 填充
+
+填充色是低透明度的 `--foreground`，用于 Tabs 轨道和输入框的 `secondary` 变体。因为是半透明的，放在页面、卡片或弹窗上看起来都一样。对应的工具类是 `bg-fill` 和 `bg-fill-hover`。
+
+<ColorSectionStacked
+  lightColors={[
+    { label: "填充", variable: "--fill", border: true, tooltip: "--fill:\n  color-mix(\n    in oklab,\n    transparent 95.5%,\n    var(--foreground)\n  )" },
+    { label: "悬停", variable: "--fill-hover", border: true, tooltip: "--fill-hover:\n  color-mix(\n    in oklab,\n    transparent 93%,\n    var(--foreground)\n  )" },
+  ]}
+  darkColors={[
+    { label: "填充", variable: "--fill", border: true, tooltip: "--fill:\n  color-mix(\n    in oklab,\n    transparent 91%,\n    var(--foreground)\n  )" },
+    { label: "悬停", variable: "--fill-hover", border: true, tooltip: "--fill-hover:\n  color-mix(\n    in oklab,\n    transparent 88%,\n    var(--foreground)\n  )" },
+  ]}
+/>
+
 ## 分隔线
 
 分隔线色用于分割线、描边与轻量边界，用来组织内容、引导视线而不增加噪点。分隔线色应保持低对比、不抢眼。
@@ -360,6 +375,10 @@ SY INC 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --default: oklch(94% 0.001 286.375);
       --default-foreground: var(--eclipse);
 
+      /* Fill：半透明的 --foreground，用于 secondary 输入框和 Tabs 轨道 */
+      --fill: color-mix(in oklab, transparent 95.5%, var(--foreground));
+      --fill-hover: color-mix(in oklab, transparent 93%, var(--foreground));
+
       --accent: oklch(0.6204 0.195 253.83);
       --accent-foreground: var(--snow);
 
@@ -392,15 +411,13 @@ SY INC 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       /* 背衬 */
       --backdrop: rgba(0, 0, 0, 0.5);
 
-      /* 阴影 */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      /* 阴影：1px 描边 + 1px 投影。描边已经画出边缘，使用 shadow-surface / shadow-field 时不要再加 border，否则会出现两条边。 */
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* 遮罩层阴影 */
-      --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
-      --field-shadow:
-        0 -1px 2px 0 rgba(24, 24, 27, 0.06), 0 1px 2px 0 rgba(24, 24, 27, 0.06),
-        0 2px 4px -1px rgba(24, 24, 27, 0.07);
+      --overlay-shadow:
+        0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
+        0 14px 28px 0 rgba(0, 0, 0, 0.08);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* 骨架屏全局默认动画 */
       --skeleton-animation: shimmer; /* shimmer, pulse, none */
 
@@ -432,6 +449,9 @@ SY INC 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       --default: oklch(27.4% 0.006 286.033);
       --default-foreground: var(--snow);
 
+      --fill: color-mix(in oklab, transparent 91%, var(--foreground));
+      --fill-hover: color-mix(in oklab, transparent 88%, var(--foreground));
+
       /* 表单字段默认值 - 颜色（仅列出与浅色主题不同的项） */
       --field-background: var(--default);
       --field-foreground: var(--foreground);
@@ -456,10 +476,10 @@ SY INC 的颜色体系围绕语义意图构建，而非堆砌视觉色板。系�
       /* 背衬 */
       --backdrop: rgba(0, 0, 0, 0.6);
 
-      /* 阴影 */
-      --surface-shadow: 0 0 0 0 transparent inset; /* 深色模式下无阴影 */
-      --overlay-shadow: 0 0 0 0 transparent inset; /* 深色模式下无阴影 */
-      --field-shadow: 0 0 0 0 transparent inset; /* 透明阴影，以便环形工具类生效 */
+      /* 浅色描边 + 深色投影，卡片套卡片时也有边缘 */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
   }
 `}

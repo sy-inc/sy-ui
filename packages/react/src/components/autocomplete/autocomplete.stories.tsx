@@ -4,10 +4,10 @@ import type {Meta, StoryObj} from "@storybook/react";
 import type {Key} from "@sy-inc/react";
 
 import {Icon} from "@iconify/react";
-import {useAsyncList} from "@react-stately/data";
 import React, {useState} from "react";
 import {useFilter} from "react-aria-components/Autocomplete";
 import {ListLayout, Virtualizer} from "react-aria-components/Virtualizer";
+import {useAsyncList} from "react-stately/useAsyncList";
 import {cn} from "tailwind-variants";
 
 import {Avatar, AvatarFallback, AvatarImage} from "../avatar";

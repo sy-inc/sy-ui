@@ -14,6 +14,7 @@ const browserCdp = () => cdp() as BrowserCDPSession;
 const IDLE = "rgb(17, 34, 51)";
 const FOCUS = "rgb(34, 51, 68)";
 const SECONDARY = "rgb(51, 68, 85)";
+const SURFACE = "rgb(68, 85, 102)";
 
 // Plain BEM markup: the cover is pure CSS, so no RAC state is needed.
 const shells: Array<[name: string, focusFill: boolean, fixture: (variant: string) => ReactNode]> = [
@@ -122,7 +123,7 @@ describe("Input autofill (browser)", () => {
   const tokens = document.createElement("style");
 
   tokens.textContent =
-    ":root{--field-background:#112233;--field-focus:#223344;--default:#334455;--field-foreground:#abcdef}";
+    ":root{--field-background:#112233;--field-focus:#223344;--fill:#334455;--surface:#445566;--field-foreground:#abcdef}";
 
   beforeAll(async () => {
     document.head.append(tokens);
@@ -153,7 +154,10 @@ describe("Input autofill (browser)", () => {
         const fill = variant === "secondary" ? SECONDARY : focused && focusFill ? FOCUS : IDLE;
 
         expect(field.matches(":autofill")).toBe(true);
-        expect(style.boxShadow).toContain(`${fill} 0px 0px 0px 1000px inset`);
+        // An opaque --surface layer sits under the fill, so a translucent fill hides the UA highlight.
+        expect(style.boxShadow).toContain(
+          `${fill} 0px 0px 0px 1000px inset, ${SURFACE} 0px 0px 0px 1000px inset`,
+        );
         // The cover must appear immediately.
         expect(style.transitionProperty.split(", ")).not.toContain("box-shadow");
         expect(style.webkitTextFillColor).toBe("rgb(171, 205, 239)");

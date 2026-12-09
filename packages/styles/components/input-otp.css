@@ -92,22 +92,18 @@
 
 .input-otp--secondary .input-otp__slot {
   @apply shadow-none;
-  background-color: var(--input-otp-slot-bg);
-
-  --input-otp-slot-bg: var(--default);
-  --input-otp-slot-bg-hover: var(--default-hover);
-  --input-otp-slot-bg-focus: var(--default);
+  background-color: var(--fill);
 
   @media (hover: hover) {
     &:hover,
     &[data-hovered="true"] {
-      background-color: var(--input-otp-slot-bg-hover);
+      background-color: var(--fill-hover);
     }
   }
 
   &[data-active="true"],
   &[data-filled="true"] {
-    background-color: var(--input-otp-slot-bg-focus);
+    background-color: var(--fill);
   }
 }
 

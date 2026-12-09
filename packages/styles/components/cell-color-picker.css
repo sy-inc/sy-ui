@@ -21,12 +21,12 @@
 }
 
 .cell-color-picker--secondary .cell-color-picker__trigger {
-  @apply bg-default shadow-none;
+  @apply bg-fill shadow-none;
 
   @media (hover: hover) {
     &:hover,
     &[data-hovered="true"] {
-      @apply bg-default-hover;
+      @apply bg-fill-hover;
     }
   }
 }

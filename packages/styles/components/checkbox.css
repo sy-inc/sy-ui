@@ -223,7 +223,7 @@
 }
 
 .checkbox--secondary .checkbox__control {
-  @apply bg-default shadow-none;
+  @apply bg-fill shadow-none;
 
   /* Hover state */
   .checkbox:hover &,

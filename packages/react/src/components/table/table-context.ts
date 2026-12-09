@@ -6,7 +6,7 @@ import type {
   TableColumnGeometry,
   TableColumnGroup,
 } from "./table-column-geometry";
-import type {Key} from "@react-types/shared";
+import type {Key} from "react-aria-components";
 
 import {createContext} from "react";
 

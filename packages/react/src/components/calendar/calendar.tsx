@@ -13,7 +13,6 @@ import type {
 } from "react-aria-components/Calendar";
 
 import {CalendarDate, DateFormatter, createCalendar} from "@internationalized/date";
-import {useControlledState} from "@react-stately/utils";
 import {calendarVariants} from "@sy-inc/styles";
 import React, {createContext, use} from "react";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
@@ -27,6 +26,7 @@ import {
   Calendar as CalendarPrimitive,
 } from "react-aria-components/Calendar";
 import {useLocale} from "react-aria-components/I18nProvider";
+import {useControlledState} from "react-stately/useControlledState";
 import {cx} from "tailwind-variants";
 
 import {getGregorianYearOffset} from "../../utils/calendar";

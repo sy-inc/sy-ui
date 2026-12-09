@@ -138,6 +138,15 @@
 .drawer__dialog--bottom {
   border-start-start-radius: var(--drawer-radius);
   border-start-end-radius: var(--drawer-radius);
+
+  /* The panel is fixed to the layout viewport, which the iOS on-screen keyboard covers. This
+     spacer after the footer is the keyboard height (the backdrop's --visual-viewport-height
+     follows the keyboard), so the body and footer rise above it. It shrinks last: the flex-1
+     body gives up its space first. 0 wherever no keyboard covers the page. */
+  &::after {
+    content: "";
+    flex: 0 1 max(0px, calc(100dvh - var(--visual-viewport-height, 100dvh)));
+  }
 }
 .drawer__dialog--top {
   border-end-start-radius: var(--drawer-radius);

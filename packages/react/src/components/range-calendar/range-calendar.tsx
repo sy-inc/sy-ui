@@ -9,7 +9,6 @@ import type {ComponentPropsWithRef, ReactNode} from "react";
 import type {DateValue} from "react-aria-components/Calendar";
 
 import {CalendarDate, DateFormatter, createCalendar} from "@internationalized/date";
-import {useControlledState} from "@react-stately/utils";
 import {rangeCalendarVariants} from "@sy-inc/styles";
 import React, {createContext, use} from "react";
 import {Button as ButtonPrimitive} from "react-aria-components/Button";
@@ -23,6 +22,7 @@ import {
   CalendarHeading as CalendarHeadingPrimitive,
   RangeCalendar as RangeCalendarPrimitive,
 } from "react-aria-components/RangeCalendar";
+import {useControlledState} from "react-stately/useControlledState";
 import {cx} from "tailwind-variants";
 
 import {dataAttr} from "../../utils/assertion";

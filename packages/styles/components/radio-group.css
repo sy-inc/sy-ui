@@ -30,11 +30,7 @@
 }
 
 .radio-group--secondary .radio__control {
-  @apply shadow-none;
-  background-color: var(--radio-control-bg);
-
-  --radio-control-bg: var(--default);
-  --radio-control-bg-hover: var(--default-hover);
+  @apply bg-fill shadow-none;
 
   /* Hover state */
   .radio:has([data-slot="radio-content"][data-hovered="true"]) &,
@@ -42,18 +38,17 @@
     @apply border-field-border-hover;
   }
 
-  /* Default indicator color (unselected) */
-  .radio:not([data-selected]):not(:has(input:checked)) & .radio__indicator:empty::before {
-    background-color: var(--radio-control-bg);
-  }
-
-  /* Hover indicator color (unselected) */
+  /* Hover fill (unselected) */
   .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not(
       :has(input:checked)
     )
     & {
-    .radio__indicator:empty::before {
-      background-color: var(--radio-control-bg-hover);
-    }
+    @apply bg-fill-hover;
+  }
+
+  /* The unselected dot covers the whole control; clear it so the translucent fill is not
+     painted twice. */
+  .radio:not([data-selected]):not(:has(input:checked)) & .radio__indicator:empty::before {
+    background-color: transparent;
   }
 }

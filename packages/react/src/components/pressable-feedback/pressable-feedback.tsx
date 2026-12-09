@@ -1,7 +1,7 @@
 "use client";
 
-import type {PressEvent} from "@react-types/shared";
 import type {CSSProperties, ComponentPropsWithRef, ReactNode} from "react";
+import type {PressEvent} from "react-aria-components";
 
 import {pressableFeedbackVariants} from "@sy-inc/styles";
 import {createContext, use, useCallback, useEffect, useRef, useState} from "react";

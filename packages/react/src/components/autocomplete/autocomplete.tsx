@@ -23,6 +23,7 @@ import {
   SelectValue as SelectValuePrimitive,
 } from "react-aria-components/Select";
 
+import {useDeferredOpen} from "../../hooks/use-deferred-open";
 import {usePopoverExitHold} from "../../hooks/use-popover-exit-hold";
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
@@ -183,6 +184,7 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
   Omit<React.JSX.IntrinsicElements[E], keyof AutocompleteIndicatorProps<E>>) => {
   const {slots} = use(AutocompleteContext);
   const state = use(SelectStateContext);
+  const isOpen = useDeferredOpen(Boolean(state?.isOpen));
 
   const indicator =
     children && React.isValidElement(children) ? (
@@ -195,14 +197,14 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
         {
           ...(props as any),
           className: composeSlotClassName(slots?.indicator, className),
-          "data-open": dataAttr(state?.isOpen),
+          "data-open": dataAttr(isOpen),
           "data-slot": "autocomplete-indicator",
         },
       )
     ) : (
       <IconChevronDown
         className={composeSlotClassName(slots?.indicator, className)}
-        data-open={dataAttr(state?.isOpen)}
+        data-open={dataAttr(isOpen)}
         data-slot="autocomplete-default-indicator"
         {...(props as any)}
       />

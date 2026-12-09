@@ -10,7 +10,7 @@ import {
   ListBoxLoadMoreItem,
   Spinner,
 } from "@sy-inc/react";
-import {useAsyncList} from "@react-stately/data";
+import {useAsyncList} from "react-stately/useAsyncList";
 
 interface Character {
   name: string;

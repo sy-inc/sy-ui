@@ -5,9 +5,9 @@
 
 import type {DOMRenderProps} from "../../utils/dom";
 import type {SurfaceVariants} from "../surface";
-import type {KeyboardEvent as AriaKeyboardEvent} from "@react-types/shared";
 import type {SelectVariants} from "@sy-inc/styles";
 import type {ComponentPropsWithRef, ReactNode} from "react";
+import type {KeyboardEvent as AriaKeyboardEvent} from "react-aria-components";
 
 import {selectVariants} from "@sy-inc/styles";
 import React, {createContext, use} from "react";
@@ -19,6 +19,7 @@ import {
   SelectValue as SelectValuePrimitive,
 } from "react-aria-components/Select";
 
+import {useDeferredOpen} from "../../hooks/use-deferred-open";
 import {usePopoverExitHold} from "../../hooks/use-popover-exit-hold";
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
@@ -184,6 +185,7 @@ const SelectIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">({
   Omit<React.JSX.IntrinsicElements[E], keyof SelectIndicatorProps<E>>) => {
   const {slots} = use(SelectContext);
   const state = use(SelectStateContext);
+  const isOpen = useDeferredOpen(Boolean(state?.isOpen));
   const hasCustomIcon = React.isValidElement(children);
 
   /* data-slot first so wrappers (for example CellSelect) can rename it; the slot class stays ours. */
@@ -191,7 +193,7 @@ const SelectIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">({
     "data-slot": hasCustomIcon ? "select-indicator" : "select-default-indicator",
     ...(props as object),
     className: composeSlotClassName(slots?.indicator, className),
-    "data-open": dataAttr(state?.isOpen),
+    "data-open": dataAttr(isOpen),
   };
 
   if (hasCustomIcon) return React.cloneElement(children, indicatorProps);

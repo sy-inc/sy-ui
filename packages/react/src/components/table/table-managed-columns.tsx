@@ -5,8 +5,8 @@ import type {
   TableColumnGeometry,
   TableColumnGroup,
 } from "./table-column-geometry";
-import type {Key} from "@react-types/shared";
 import type {ComponentPropsWithRef, ReactNode} from "react";
+import type {Key} from "react-aria-components";
 
 import {mergeRefs} from "@react-aria/utils";
 import React, {useLayoutEffect, useMemo, useRef, useState} from "react";

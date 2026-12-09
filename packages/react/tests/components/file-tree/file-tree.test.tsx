@@ -1,4 +1,4 @@
-import type {Selection} from "@react-types/shared";
+import type {Selection} from "react-aria-components";
 
 import {render, screen, setupUser, waitFor} from "@sy-inc/testing/helpers";
 import {useDragAndDrop, useTreeData} from "react-aria-components";

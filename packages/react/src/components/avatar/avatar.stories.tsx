@@ -132,38 +132,23 @@ const Template = ({color, size}: Avatar["RootProps"]) => (
 
     <div className="flex flex-col gap-4">
       <Avatar color={color} size={size}>
-        <Avatar.Image
-          alt="Red"
-          src="https://assets.sy-inc.com/avatars/red.jpg"
-        />
+        <Avatar.Image alt="Red" src="https://assets.sy-inc.com/avatars/red.jpg" />
         <Avatar.Fallback>R</Avatar.Fallback>
       </Avatar>
       <Avatar color={color} size={size}>
-        <Avatar.Image
-          alt="Orange"
-          src="https://assets.sy-inc.com/avatars/orange.jpg"
-        />
+        <Avatar.Image alt="Orange" src="https://assets.sy-inc.com/avatars/orange.jpg" />
         <Avatar.Fallback>O</Avatar.Fallback>
       </Avatar>
       <Avatar color={color} size={size}>
-        <Avatar.Image
-          alt="Green"
-          src="https://assets.sy-inc.com/avatars/green.jpg"
-        />
+        <Avatar.Image alt="Green" src="https://assets.sy-inc.com/avatars/green.jpg" />
         <Avatar.Fallback>G</Avatar.Fallback>
       </Avatar>
       <Avatar color={color} size={size}>
-        <Avatar.Image
-          alt="White"
-          src="https://assets.sy-inc.com/avatars/white.jpg"
-        />
+        <Avatar.Image alt="White" src="https://assets.sy-inc.com/avatars/white.jpg" />
         <Avatar.Fallback>W</Avatar.Fallback>
       </Avatar>
       <Avatar color={color} size={size}>
-        <Avatar.Image
-          alt="Black"
-          src="https://assets.sy-inc.com/avatars/black.jpg"
-        />
+        <Avatar.Image alt="Black" src="https://assets.sy-inc.com/avatars/black.jpg" />
         <Avatar.Fallback>B</Avatar.Fallback>
       </Avatar>
     </div>
@@ -316,13 +301,11 @@ export const Sizes = {
 const VariantsTemplate = (props: AvatarRootProps) => {
   const colors = ["accent", "default", "success", "warning", "danger"] as const;
   const variants = [
-    {label: "letter", type: "letter", content: "AG"},
-    {label: "letter soft", type: "letter-soft", content: "AG"},
-    {label: "icon", type: "icon", content: <Icon icon="gravity-ui:person" />},
-    {label: "icon soft", type: "icon-soft", content: <Icon icon="gravity-ui:person" />},
+    {content: "AG", label: "letter", type: "letter"},
+    {content: "AG", label: "letter soft", type: "letter-soft"},
+    {content: <Icon icon="gravity-ui:person" />, label: "icon", type: "icon"},
+    {content: <Icon icon="gravity-ui:person" />, label: "icon soft", type: "icon-soft"},
     {
-      label: "img",
-      type: "img",
       content: [
         "https://assets.sy-inc.com/avatars/blue.jpg",
         "https://assets.sy-inc.com/avatars/black.jpg",
@@ -330,6 +313,8 @@ const VariantsTemplate = (props: AvatarRootProps) => {
         "https://assets.sy-inc.com/avatars/orange.jpg",
         "https://assets.sy-inc.com/avatars/red.jpg",
       ],
+      label: "img",
+      type: "img",
     },
   ] as const;
 

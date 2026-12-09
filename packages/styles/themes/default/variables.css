@@ -119,19 +119,16 @@
     --backdrop: rgba(0, 0, 0, 0.5);
 
     /* Shadows */
-    /* --surface-shadow: 0 0px 0px 0 rgba(24, 24, 27, 0.03), 0 2px 10px 0 rgba(24, 24, 27, 0.08); */
-    --surface-shadow:
-      0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-      0 0 1px 0 rgba(0, 0, 0, 0.06);
+    /* 1px ring + 1px drop. The ring draws the edge, so pair shadow-surface/shadow-field with no
+       border of its own, or the element shows two edges. */
+    --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
     /* Overlay shadow */
     --overlay-shadow:
       0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
       0 14px 28px 0 rgba(0, 0, 0, 0.08);
-    /* Shadow-only edge, no ring: an upward drop keeps the top edge visible on white
-       surfaces/overlays, the downward drops add depth. Not inset: thumbs (switch, slider) share it. */
-    --field-shadow:
-      0 -1px 2px 0 rgba(24, 24, 27, 0.06), 0 1px 2px 0 rgba(24, 24, 27, 0.06),
-      0 2px 4px -1px rgba(24, 24, 27, 0.07);
+    /* Same edge as surfaces. Outset, not inset: thumbs (switch, slider) share it, and the
+       autofill cover is a 1000px inset shadow that would hide an inset ring. */
+    --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
     /* TextShimmer highlight lift: how far the travelling band moves toward white.
        A band that only dims reads as dead on a dark surface, so dark lifts it. */
     --text-shimmer-lift: 0%;
@@ -158,6 +155,12 @@
     --background-inverse: var(--foreground);
 
     --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
+
+    /* Translucent fill for secondary fields and the Tabs track: --foreground at low opacity, so it
+       reads the same on the page, a card or a modal (the solid --default reads too dark in cards).
+       transparent comes first so the no-color-mix build fallback is clear, not solid --foreground. */
+    --fill: color-mix(in oklab, transparent 95.5%, var(--foreground));
+    --fill-hover: color-mix(in oklab, transparent 93%, var(--foreground));
     --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
     --success-hover: color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%);
     --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);
@@ -271,13 +274,12 @@
     --text-shimmer-lift: 35%;
 
     /* Shadows */
-    --surface-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
-    --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-    /* Hairline edge: dark --field-background equals --surface/--overlay, so without it a
-       primary field on a card or modal has no visible boundary. Outset like the light shadow:
-       the autofill fill is a 1000px inset shadow that would cover an inset hairline.
+    /* Light ring + dark drop. The ring sits outside the element, so a card inside a card and a
+       field on a card or modal (dark --field-background equals --surface/--overlay) keep an edge.
        shadow-field sets --tw-shadow, so focus/invalid rings stack on top instead of replacing it. */
-    --field-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.14);
+    --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+    --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   }
 
   .dark,
@@ -291,6 +293,9 @@
     --background-inverse: var(--foreground);
 
     --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
+
+    --fill: color-mix(in oklab, transparent 91%, var(--foreground));
+    --fill-hover: color-mix(in oklab, transparent 88%, var(--foreground));
     --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
     --success-hover: color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%);
     --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);

@@ -16,7 +16,7 @@ export default defineConfig({
   // instance, which surfaces as an invalid-hook-call failure in PromptInput.
   optimizeDeps: {
     include: [
-      "@radix-ui/react-avatar",
+      "react-aria/SSRProvider",
       "react-aria/useNumberFormatter",
       "react-aria-components/Form",
       "react-aria-components/GridList",
@@ -25,6 +25,9 @@ export default defineConfig({
       "react-aria-components/SharedElementTransition",
       "react-aria-components/Slider",
       "react-aria-components/useDragAndDrop",
+      "react-stately/private/utils/number",
+      "react-stately/useControlledState",
+      "react-stately/useListData",
     ],
   },
   resolve: {

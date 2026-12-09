@@ -42,31 +42,23 @@
 
 .select--secondary .select__trigger {
   @apply shadow-none;
-  background-color: var(--select-trigger-bg);
-
-  --select-trigger-bg: var(--default);
-  --select-trigger-bg-hover: var(--default-hover);
-  --select-trigger-bg-focus: var(--default);
+  background-color: var(--fill);
 
   @media (hover: hover) {
     &:hover,
     &[data-hovered="true"] {
-      background-color: var(--select-trigger-bg-hover);
+      background-color: var(--fill-hover);
     }
   }
 
   &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
-    background-color: var(--select-trigger-bg-focus);
-  }
-
-  &:focus,
-  &[data-focus="true"] {
+    background-color: var(--fill);
   }
 
   .select[data-invalid="true"] &,
   .select[aria-invalid="true"] & {
-    background-color: var(--select-trigger-bg-focus);
+    background-color: var(--fill);
   }
 }
 
@@ -120,7 +112,7 @@
 }
 
 .select__indicator {
-  @apply absolute inset-y-0 end-2 my-auto flex shrink-0 items-center justify-center text-field-placeholder transition duration-150;
+  @apply absolute inset-y-0 end-2 my-auto flex shrink-0 items-center justify-center text-field-placeholder transition duration-150 motion-reduce:transition-none;
 
   &[data-open="true"] {
     @apply rotate-180;

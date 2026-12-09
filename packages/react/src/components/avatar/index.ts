@@ -6,9 +6,9 @@ import {AvatarFallback, AvatarImage, AvatarRoot} from "./avatar";
  * Compound Component
  * -----------------------------------------------------------------------------------------------*/
 export const Avatar = Object.assign(AvatarRoot, {
-  Root: AvatarRoot,
-  Image: AvatarImage,
   Fallback: AvatarFallback,
+  Image: AvatarImage,
+  Root: AvatarRoot,
 });
 
 export type Avatar = {

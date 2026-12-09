@@ -1,4 +1,4 @@
-import type {Key} from "@react-types/shared";
+import type {Key} from "react-aria-components";
 
 import {render, screen, setupUser} from "@sy-inc/testing/helpers";
 
@@ -68,6 +68,7 @@ describe("CellSelect", () => {
 
   it("supports controlled values and keyboard focus", async () => {
     const user = setupUser();
+
     render(<Fixture value="dark" />);
 
     await user.tab();
@@ -78,9 +79,11 @@ describe("CellSelect", () => {
 
   it("does not open when disabled", async () => {
     const user = setupUser();
+
     render(<Fixture isDisabled />);
 
     const trigger = screen.getByRole("button", {name: /Theme/});
+
     expect(trigger).toBeDisabled();
     await user.click(trigger);
 

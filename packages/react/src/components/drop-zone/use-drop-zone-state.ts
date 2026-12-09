@@ -1,10 +1,11 @@
 "use client";
 
-import type {DropEvent, DropItem} from "@react-types/shared";
 import type {ReactNode} from "react";
+import type {DropEvent} from "react-aria";
+import type {DropItem} from "react-aria-components";
 
-import {useControlledState} from "@react-stately/utils";
 import {useEffect, useRef, useState} from "react";
+import {useControlledState} from "react-stately/useControlledState";
 
 import {formatFileSize, formatFileType, isImageFile} from "./drop-zone-utils";
 

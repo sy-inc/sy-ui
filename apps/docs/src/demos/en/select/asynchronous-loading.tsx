@@ -1,8 +1,8 @@
 "use client";
 
 import {Label, ListBox, Select, Spinner} from "@sy-inc/react";
-import {useAsyncList} from "@react-stately/data";
 import {Collection, ListBoxLoadMoreItem} from "react-aria-components";
+import {useAsyncList} from "react-stately/useAsyncList";
 
 interface Pokemon {
   name: string;

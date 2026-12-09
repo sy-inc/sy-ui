@@ -3,7 +3,7 @@ import type {
   UseDropZoneStateProps,
   UseDropZoneStateResult,
 } from "@/components/drop-zone";
-import type {DropItem} from "@react-types/shared";
+import type {DropItem} from "react-aria-components";
 
 import {useEffect, useState} from "react";
 

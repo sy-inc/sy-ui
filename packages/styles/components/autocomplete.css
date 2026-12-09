@@ -47,10 +47,6 @@
   }
 
   /* Focus state */
-  &:focus,
-  &[data-focus="true"] {
-  }
-
   /* Invalid state */
   .autocomplete[data-invalid="true"] &,
   .autocomplete[aria-invalid="true"] & {
@@ -73,32 +69,24 @@
 
 .autocomplete--secondary .autocomplete__trigger {
   @apply shadow-none;
-  background-color: var(--autocomplete-trigger-bg);
-
-  --autocomplete-trigger-bg: var(--default);
-  --autocomplete-trigger-bg-hover: var(--default-hover);
-  --autocomplete-trigger-bg-focus: var(--default);
+  background-color: var(--fill);
 
   /* Exclude when clear button is hovered to prevent double hover effect */
   @media (hover: hover) {
     &:hover:not(:has(.autocomplete__clear-button:hover)),
     &[data-hovered="true"]:not(:has(.autocomplete__clear-button:hover)) {
-      background-color: var(--autocomplete-trigger-bg-hover);
+      background-color: var(--fill-hover);
     }
   }
 
   &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
-    background-color: var(--autocomplete-trigger-bg-focus);
-  }
-
-  &:focus,
-  &[data-focus="true"] {
+    background-color: var(--fill);
   }
 
   .autocomplete[data-invalid="true"] &,
   .autocomplete[aria-invalid="true"] & {
-    background-color: var(--autocomplete-trigger-bg-focus);
+    background-color: var(--fill);
   }
 }
 
@@ -126,7 +114,7 @@
 }
 
 .autocomplete__indicator {
-  @apply absolute inset-y-0 end-2 my-auto flex shrink-0 items-center justify-center text-field-placeholder transition duration-150;
+  @apply absolute inset-y-0 end-2 my-auto flex shrink-0 items-center justify-center text-field-placeholder transition duration-150 motion-reduce:transition-none;
 
   /* Cursor */
   cursor: var(--cursor-interactive);

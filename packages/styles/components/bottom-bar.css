@@ -25,18 +25,19 @@
 }
 
 .bottom-bar__list {
-  @apply isolate flex w-full max-w-md list-none items-stretch gap-0 overflow-hidden rounded-3xl border border-border p-1 shadow-surface;
+  @apply isolate flex w-full max-w-md list-none items-stretch gap-0 overflow-hidden rounded-3xl p-1 shadow-surface;
 
   min-width: 0;
 
+  /* No border: the shadow-surface ring draws the edge, and a border too would show two. */
   --frosted-surface-color: var(--default);
   @apply frosted-surface;
 }
 
 .bottom-bar--edge .bottom-bar__list {
   max-width: none;
-  border-inline: 0;
-  border-bottom: 0;
+  /* Docked: no ring (box-shadow is off), only a top divider. */
+  border-top: var(--border-width) solid var(--border);
   border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
   box-shadow: none;
 }

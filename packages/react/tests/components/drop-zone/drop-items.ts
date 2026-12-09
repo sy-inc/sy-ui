@@ -1,4 +1,5 @@
-import type {DropEvent, DropItem, FileDropItem} from "@react-types/shared";
+import type {DropEvent} from "react-aria";
+import type {DropItem, FileDropItem} from "react-aria-components";
 
 /** Builds the RAC file item shape `addFiles` accepts. */
 export const createFileDropItem = (file: File): FileDropItem => ({

@@ -2,7 +2,6 @@
 title: Avatar
 description: Display user profile images with customizable fallback content
 links:
-  radix: avatar
   source: avatar/avatar.tsx
   styles: avatar.css
   storybook: Components/Media/Avatar
@@ -58,7 +57,7 @@ See [AvatarGroup](/docs/react/components/avatar-group) for counts, shared appear
 
 ### Custom Image Component
 
-Use `asChild` on `Avatar.Image` to compose with a custom image component. This example uses Next.js `Image` for optimized loading. Pass `src` on `Avatar.Image` so it can track the loading state and show the fallback until the image is ready.
+Use `render` on `Avatar.Image` to render a custom image component. This example uses Next.js `Image` for optimized loading. Pass `src` on `Avatar.Image` so it can track the loading state and show the fallback until the image is ready, and spread the props (including `ref`) onto the custom component.
 
 <ComponentPreview name="avatar-custom-image-component" />
 
@@ -130,9 +129,8 @@ The Avatar component uses these CSS classes ([View source styles](https://github
 | `srcSet` | `string` | - | The image `srcset` attribute for responsive images |
 | `sizes` | `string` | - | The image `sizes` attribute for responsive images |
 | `alt` | `string` | - | Alternative text for the image |
-| `asChild` | `boolean` | `false` | Merge props onto the child element (e.g. `next/image`) instead of rendering a native `img` |
+| `render` | `(props) => ReactElement` | - | Render a custom element (e.g. `next/image`) instead of a native `img`; spread the props, including `ref`, onto it |
 | `onLoad` | `(event: SyntheticEvent<HTMLImageElement>) => void` | - | Callback when the image loads successfully |
-| `onError` | `(event: SyntheticEvent<HTMLImageElement>) => void` | - | Callback when there's an error loading the image |
 | `crossOrigin` | `'anonymous' \| 'use-credentials'` | - | CORS setting for the image request |
 | `loading` | `'eager' \| 'lazy'` | - | Native lazy loading attribute |
 | `className` | `string` | - | Additional CSS classes |

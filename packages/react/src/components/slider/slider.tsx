@@ -10,7 +10,6 @@ import type {SliderVariants} from "@sy-inc/styles";
 import type {ComponentPropsWithRef} from "react";
 import type {SliderRenderProps} from "react-aria-components/Slider";
 
-import {snapValueToStep} from "@react-stately/utils";
 import {sliderVariants} from "@sy-inc/styles";
 import React, {createContext, use} from "react";
 import {useLocale} from "react-aria-components/I18nProvider";
@@ -22,6 +21,7 @@ import {
   SliderThumb as SliderThumbPrimitive,
   SliderTrack as SliderTrackPrimitive,
 } from "react-aria-components/Slider";
+import {snapValueToStep} from "react-stately/private/utils/number";
 
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";

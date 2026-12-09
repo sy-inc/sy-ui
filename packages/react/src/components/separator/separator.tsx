@@ -62,7 +62,11 @@ const SeparatorRoot = ({
                     decorativeProps,
                   );
             }
-          : render
+          : resolvedRender && elementType === "hr" && resolvedOrientation === "horizontal"
+            ? /* React Aria >= 1.23 leaves the role to the <hr> it expects to render. A custom render
+                 may swap that element out, so restore the role (an explicit `role` prop still wins). */
+              (domProps, values) => resolvedRender({role: "separator", ...domProps}, values)
+            : render
       }
     />
   );

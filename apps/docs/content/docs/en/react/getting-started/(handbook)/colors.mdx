@@ -215,6 +215,21 @@ Form field colors are specialized tokens used for inputs, controls, and interact
   }}
 />
 
+## Fill
+
+Fill is `--foreground` at low opacity. The Tabs track and the `secondary` variant of fields use it. Because it is translucent, it reads the same on the page, a card or a modal. Use it with `bg-fill` and `bg-fill-hover`.
+
+<ColorSectionStacked
+  lightColors={[
+    { label: "Fill", variable: "--fill", border: true, tooltip: "--fill:\n  color-mix(\n    in oklab,\n    transparent 95.5%,\n    var(--foreground)\n  )" },
+    { label: "Hover", variable: "--fill-hover", border: true, tooltip: "--fill-hover:\n  color-mix(\n    in oklab,\n    transparent 93%,\n    var(--foreground)\n  )" },
+  ]}
+  darkColors={[
+    { label: "Fill", variable: "--fill", border: true, tooltip: "--fill:\n  color-mix(\n    in oklab,\n    transparent 91%,\n    var(--foreground)\n  )" },
+    { label: "Hover", variable: "--fill-hover", border: true, tooltip: "--fill-hover:\n  color-mix(\n    in oklab,\n    transparent 88%,\n    var(--foreground)\n  )" },
+  ]}
+/>
+
 ## Separator
 
 Separator colors are used for dividers, outlines, and subtle boundaries. They exist to structure content and guide the eye without adding noise. Separator colors should remain low contrast and unobtrusive.
@@ -360,6 +375,10 @@ The complete theme definition can be found in ([variables.css](https://github.co
       --default: oklch(94% 0.001 286.375);
       --default-foreground: var(--eclipse);
 
+      /* Fill: translucent --foreground for secondary fields and the Tabs track */
+      --fill: color-mix(in oklab, transparent 95.5%, var(--foreground));
+      --fill-hover: color-mix(in oklab, transparent 93%, var(--foreground));
+
       --accent: oklch(0.6204 0.195 253.83);
       --accent-foreground: var(--snow);
 
@@ -392,15 +411,13 @@ The complete theme definition can be found in ([variables.css](https://github.co
       /* Backdrop */
       --backdrop: rgba(0, 0, 0, 0.5);
 
-      /* Shadows */
-      --surface-shadow:
-        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
-        0 0 1px 0 rgba(0, 0, 0, 0.06);
+      /* Shadows: 1px ring + 1px drop. The ring draws the edge, so do not add a border alongside shadow-surface / shadow-field, or the element shows two edges. */
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* Overlay shadow */
-      --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
-      --field-shadow:
-        0 -1px 2px 0 rgba(24, 24, 27, 0.06), 0 1px 2px 0 rgba(24, 24, 27, 0.06),
-        0 2px 4px -1px rgba(24, 24, 27, 0.07);
+      --overlay-shadow:
+        0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
+        0 14px 28px 0 rgba(0, 0, 0, 0.08);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
       /* Skeleton Default Global Animation */
       --skeleton-animation: shimmer; /* shimmer, pulse, none */
 
@@ -432,6 +449,9 @@ The complete theme definition can be found in ([variables.css](https://github.co
       --default: oklch(27.4% 0.006 286.033);
       --default-foreground: var(--snow);
 
+      --fill: color-mix(in oklab, transparent 91%, var(--foreground));
+      --fill-hover: color-mix(in oklab, transparent 88%, var(--foreground));
+
       /* Form Field Defaults - Colors (only the ones that are different from light theme) */
       --field-background: var(--default);
       --field-foreground: var(--foreground);
@@ -456,10 +476,10 @@ The complete theme definition can be found in ([variables.css](https://github.co
       /* Backdrop */
       --backdrop: rgba(0, 0, 0, 0.6);
 
-      /* Shadows */
-      --surface-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
-      --overlay-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
-      --field-shadow: 0 0 0 0 transparent inset; /* Transparent shadow to allow ring utilities to work */
+      /* Light ring + dark drop, so a card inside a card keeps an edge */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
   }
 `}

@@ -31,6 +31,9 @@
   --color-default: var(--default);
   --color-default-foreground: var(--default-foreground);
 
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
 

@@ -150,8 +150,11 @@
   &:autofill,
   &:autofill:focus {
     background-color: var(--field-fill);
+    /* The opaque --surface layer under the fill keeps a translucent fill (secondary --fill) from
+       letting the UA autofill highlight show through. */
     box-shadow:
       0 0 0 1000px var(--field-fill) inset,
+      0 0 0 1000px var(--surface) inset,
       var(--tw-inset-shadow, 0 0 #0000),
       var(--tw-inset-ring-shadow, 0 0 #0000),
       var(--tw-ring-offset-shadow, 0 0 #0000),

@@ -146,29 +146,25 @@
 
 .date-input-group--secondary {
   @apply shadow-none;
-  background-color: var(--date-input-group-bg);
-
-  --date-input-group-bg: var(--default);
-  --date-input-group-bg-hover: var(--default-hover);
-  --date-input-group-bg-focus: var(--default);
+  background-color: var(--fill);
 
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--date-input-group-bg-hover);
+      background-color: var(--fill-hover);
     }
   }
 
   &:focus-within,
   &[data-focus-within="true"] {
-    background-color: var(--date-input-group-bg-focus);
+    background-color: var(--fill);
   }
 
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
     border-color: var(--color-field-border-invalid);
-    background-color: var(--date-input-group-bg-focus);
+    background-color: var(--fill);
   }
 
   [data-slot="date-input-group-input"] {

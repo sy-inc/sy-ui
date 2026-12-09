@@ -8,10 +8,10 @@ import type {CSSProperties, ReactNode} from "react";
 import type {ButtonProps, ButtonRenderProps, LinkProps} from "react-aria-components";
 
 import {useEffectEvent} from "@react-aria/utils";
-import {useControlledState} from "@react-stately/utils";
 import {mobileMediaQuery, sidebarCollapseMediaQueries, sidebarVariants} from "@sy-inc/styles";
 import React from "react";
 import {SharedElementTransition} from "react-aria-components/SharedElementTransition";
+import {useControlledState} from "react-stately/useControlledState";
 
 import {useMediaQuery, useOverlayState} from "../../hooks";
 import {composeTwRenderProps} from "../../utils/compose";

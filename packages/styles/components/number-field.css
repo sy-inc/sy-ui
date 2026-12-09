@@ -171,9 +171,9 @@
 
 .number-field--secondary .number-field__group {
   @apply shadow-none;
-  --field-fill-rest: var(--default);
-  --field-fill-hover: var(--default-hover);
-  --field-fill-focus: var(--default);
+  --field-fill-rest: var(--fill);
+  --field-fill-hover: var(--fill-hover);
+  --field-fill-focus: var(--fill);
 }
 
 /* Full width modifier */

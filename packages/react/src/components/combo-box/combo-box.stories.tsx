@@ -4,8 +4,8 @@ import type {Key} from "../rac";
 import type {Meta, StoryObj} from "@storybook/react";
 
 import {Icon} from "@iconify/react";
-import {useAsyncList} from "@react-stately/data";
 import React from "react";
+import {useAsyncList} from "react-stately/useAsyncList";
 
 import {Avatar, AvatarFallback, AvatarImage} from "../avatar";
 import {Button} from "../button";

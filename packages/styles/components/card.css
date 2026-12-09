@@ -3,7 +3,6 @@
 /* Block */
 .card {
   @apply relative flex flex-col gap-3 overflow-visible p-4;
-  @apply shadow-surface;
   border-radius: min(32px, var(--radius-3xl));
 }
 
@@ -35,13 +34,14 @@
 /* Modifier - variant */
 
 .card--transparent {
-  @apply border-none bg-transparent shadow-none;
+  @apply bg-transparent;
 }
 
 .card--default {
-  @apply bg-surface;
+  @apply bg-surface shadow-surface;
 }
 
+/* Secondary and tertiary are filled insets: no raised edge. */
 .card--secondary {
   @apply bg-surface-secondary;
 }

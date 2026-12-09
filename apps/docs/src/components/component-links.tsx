@@ -3,14 +3,7 @@
 import type {ComponentLinksType} from "@/utils/extract-links";
 
 import {useDictionary} from "@/hooks/use-dictionary";
-import {
-  FigmaIcon,
-  GithubIcon,
-  RadixUIIcon,
-  ReactAriaIcon,
-  StorybookIcon,
-  TailwindIcon,
-} from "@/icons/dev";
+import {FigmaIcon, GithubIcon, ReactAriaIcon, StorybookIcon, TailwindIcon} from "@/icons/dev";
 import {generateComponentLinks} from "@/utils/extract-links";
 import {docsButtonVariants} from "@/utils/variants";
 
@@ -70,11 +63,6 @@ export const ComponentLinks = ({links}: ComponentLinksProps) => {
           startContent={<ReactAriaIcon className="text-lg text-[#6733FF]" />}
         >
           React Aria
-        </ButtonLink>
-      ) : null}
-      {componentLinks.radix ? (
-        <ButtonLink href={componentLinks.radix} startContent={<RadixUIIcon className="text-lg" />}>
-          Radix UI
         </ButtonLink>
       ) : null}
       {componentLinks.source ? (

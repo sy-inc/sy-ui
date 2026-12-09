@@ -14,7 +14,7 @@
 
 /* Tab list container */
 .tabs__list-container {
-  @apply relative w-fit max-w-full bg-default;
+  @apply relative w-fit max-w-full bg-fill;
 
   border-radius: var(--radius-2_5xl);
 

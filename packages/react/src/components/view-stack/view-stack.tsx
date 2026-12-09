@@ -12,9 +12,9 @@ import {
   useResizeObserver,
   useSlotId,
 } from "@react-aria/utils";
-import {useControlledState} from "@react-stately/utils";
 import {viewStackVariants} from "@sy-inc/styles";
 import React, {createContext, use, useEffect, useRef, useState} from "react";
+import {useControlledState} from "react-stately/useControlledState";
 
 import {composeTwRenderProps} from "../../utils/compose";
 import {Button} from "../button";

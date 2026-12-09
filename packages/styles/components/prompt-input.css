@@ -50,18 +50,18 @@
 .prompt-input--secondary .prompt-input__shell {
   @apply shadow-none;
 
-  background-color: var(--default);
+  background-color: var(--fill);
   border-color: var(--field-border, var(--border));
 
   @media (hover: hover) {
     &:hover {
-      background-color: var(--default-hover);
+      background-color: var(--fill-hover);
     }
   }
 }
 
 .prompt-input--secondary:focus-within .prompt-input__shell {
-  background-color: var(--default);
+  background-color: var(--fill);
   border-color: var(--field-border-focus, var(--field-border, var(--border)));
 }
 
@@ -251,7 +251,7 @@
 }
 
 .prompt-input--secondary .prompt-input__queue {
-  background-color: var(--default);
+  background-color: var(--fill);
 }
 
 .prompt-input__queue-item {

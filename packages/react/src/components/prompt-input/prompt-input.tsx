@@ -3,9 +3,9 @@
 import type {ButtonProps} from "../button";
 import type {FormProps} from "../form";
 import type {TextAreaProps} from "../textarea";
-import type {Key} from "@react-types/shared";
 import type {PromptInputVariants} from "@sy-inc/styles";
 import type {ChangeEvent, ComponentPropsWithRef, KeyboardEvent, ReactNode} from "react";
+import type {Key} from "react-aria-components";
 import type {GridListItemProps, GridListProps} from "react-aria-components/GridList";
 
 import {mergeRefs} from "@react-aria/utils";

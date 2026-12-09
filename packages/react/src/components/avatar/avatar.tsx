@@ -1,13 +1,15 @@
 "use client";
 
+import type {DOMRenderProps} from "../../utils/dom";
 import type {AvatarVariants} from "@sy-inc/styles";
 import type {ComponentPropsWithRef} from "react";
 
-import * as AvatarPrimitive from "@radix-ui/react-avatar";
+import {useLayoutEffect} from "@react-aria/utils";
 import {avatarVariants} from "@sy-inc/styles";
-import React, {createContext, use} from "react";
+import React, {createContext, use, useEffect, useState} from "react";
 
 import {composeSlotClassName} from "../../utils/compose";
+import {dom} from "../../utils/dom";
 import {AvatarGroupContext} from "../avatar-group/avatar-group-context";
 
 /* ------------------------------------------------------------------------------------------------
@@ -15,21 +17,28 @@ import {AvatarGroupContext} from "../avatar-group/avatar-group-context";
  * --------------------------------------------------------------------------------------------- */
 type AvatarContext = {
   slots?: ReturnType<typeof avatarVariants>;
+  isImageLoaded: boolean;
+  setIsImageLoaded: (isLoaded: boolean) => void;
 };
 
-const AvatarContext = createContext<AvatarContext>({});
+const AvatarContext = createContext<AvatarContext>({
+  isImageLoaded: false,
+  setIsImageLoaded: () => {},
+});
 
 /* -------------------------------------------------------------------------------------------------
  * Avatar Root
  * -----------------------------------------------------------------------------------------------*/
 interface AvatarRootProps
-  extends Omit<ComponentPropsWithRef<typeof AvatarPrimitive.Root>, "color">, AvatarVariants {
+  extends
+    Omit<ComponentPropsWithRef<"span">, "color">,
+    AvatarVariants,
+    DOMRenderProps<"span", undefined> {
   __avatar_group_child?: boolean;
 }
 
 const AvatarRoot = ({
   __avatar_group_child: isAvatarGroupChild,
-  children,
   className,
   color,
   size,
@@ -45,13 +54,15 @@ const AvatarRoot = ({
     () => avatarVariants({color: finalColor, size: finalSize, variant: finalVariant}),
     [finalColor, finalSize, finalVariant],
   );
-  const context = React.useMemo(() => ({slots}), [slots]);
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const context = React.useMemo(
+    () => ({isImageLoaded, setIsImageLoaded, slots}),
+    [isImageLoaded, slots],
+  );
 
   return (
     <AvatarContext value={context}>
-      <AvatarPrimitive.Root className={slots.base({className})} {...props}>
-        {children}
-      </AvatarPrimitive.Root>
+      <dom.span {...props} className={slots.base({className})} />
     </AvatarContext>
   );
 };
@@ -61,32 +72,40 @@ AvatarRoot.displayName = "SY INC.Avatar";
 /* -------------------------------------------------------------------------------------------------
  * Avatar Image
  * -----------------------------------------------------------------------------------------------*/
-interface AvatarImageProps extends ComponentPropsWithRef<typeof AvatarPrimitive.Image> {}
+interface AvatarImageProps extends ComponentPropsWithRef<"img">, DOMRenderProps<"img", undefined> {}
 
-const AvatarImage = ({
-  className,
-  crossOrigin,
-  loading,
-  onError,
-  onLoad,
-  sizes,
-  src,
-  srcSet,
-  ...props
-}: AvatarImageProps) => {
-  const {slots} = React.use(AvatarContext);
+/** Renders only once the image has loaded, so Avatar.Fallback covers loading and errors. */
+const AvatarImage = ({className, crossOrigin, referrerPolicy, src, ...props}: AvatarImageProps) => {
+  const {isImageLoaded, setIsImageLoaded, slots} = use(AvatarContext);
+
+  // Preloads off-DOM, so a broken or slow `src` never paints a broken image.
+  useLayoutEffect(() => {
+    if (typeof src !== "string" || !src) return;
+
+    const image = new window.Image();
+    const handleLoad = () => setIsImageLoaded(image.naturalWidth > 0);
+
+    image.addEventListener("load", handleLoad);
+    if (referrerPolicy) image.referrerPolicy = referrerPolicy;
+    image.crossOrigin = crossOrigin ?? null;
+    image.src = src;
+    if (image.complete) handleLoad();
+
+    return () => {
+      image.removeEventListener("load", handleLoad);
+      setIsImageLoaded(false);
+    };
+  }, [src, crossOrigin, referrerPolicy, setIsImageLoaded]);
+
+  if (!isImageLoaded) return null;
 
   return (
-    <AvatarPrimitive.Image
+    <dom.img
+      {...props}
       className={composeSlotClassName(slots?.image, className)}
       crossOrigin={crossOrigin}
-      loading={loading}
-      sizes={sizes}
+      referrerPolicy={referrerPolicy}
       src={src}
-      srcSet={srcSet}
-      onError={onError}
-      onLoad={onLoad}
-      {...props}
     />
   );
 };
@@ -96,18 +115,31 @@ AvatarImage.displayName = "SY INC.Avatar.Image";
 /* -------------------------------------------------------------------------------------------------
  * Avatar Fallback
  * -----------------------------------------------------------------------------------------------*/
-interface AvatarFallbackProps extends ComponentPropsWithRef<typeof AvatarPrimitive.Fallback> {
+interface AvatarFallbackProps
+  extends Omit<ComponentPropsWithRef<"span">, "color">, DOMRenderProps<"span", undefined> {
   color?: AvatarVariants["color"];
+  /** Waits this long before showing, so a fast-loading image does not flash the fallback. */
+  delayMs?: number;
 }
 
-const AvatarFallback = ({className, color, ...props}: AvatarFallbackProps) => {
-  const {slots} = React.use(AvatarContext);
+const AvatarFallback = ({className, color, delayMs, ...props}: AvatarFallbackProps) => {
+  const {isImageLoaded, slots} = use(AvatarContext);
+  const [canRender, setCanRender] = useState(delayMs === undefined);
+
+  useEffect(() => {
+    if (delayMs === undefined) return;
+    const timer = window.setTimeout(() => setCanRender(true), delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [delayMs]);
+
+  if (!canRender || isImageLoaded) return null;
 
   return (
-    <AvatarPrimitive.Fallback
-      className={composeSlotClassName(slots?.fallback, className, {color})}
+    <dom.span
       data-slot="avatar-fallback"
       {...props}
+      className={composeSlotClassName(slots?.fallback, className, {color})}
     />
   );
 };

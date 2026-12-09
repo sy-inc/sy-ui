@@ -6,9 +6,13 @@ const SRC = "https://assets.sy-inc.com/avatars/blue.jpg";
 export function CustomImageComponent() {
   return (
     <Avatar>
-      <Avatar.Image asChild height={40} src={SRC} width={40}>
-        <Image alt="John Doe" src={SRC} />
-      </Avatar.Image>
+      <Avatar.Image
+        alt="John Doe"
+        height={40}
+        render={({alt, ...props}: any) => <Image alt={alt} {...props} />}
+        src={SRC}
+        width={40}
+      />
       <Avatar.Fallback>JD</Avatar.Fallback>
     </Avatar>
   );

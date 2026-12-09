@@ -12,7 +12,7 @@
 }
 
 .cell-slider__track {
-  @apply relative flex h-9 w-full items-center overflow-hidden rounded-xl border border-border bg-background px-3 text-foreground shadow-field outline-none;
+  @apply relative flex h-9 w-full items-center overflow-hidden rounded-xl bg-background px-3 text-foreground shadow-field outline-none;
 
   cursor: var(--cursor-interactive);
   transition:

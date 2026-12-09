@@ -12,7 +12,6 @@ import {
 
 export interface ComponentLinksType {
   rac?: string;
-  radix?: string;
   source?: string;
   source_native?: string;
   styles?: string;
@@ -141,9 +140,6 @@ export function generateComponentLinks(links: ComponentLinksType | null) {
   return {
     figma: links.figma ? siteConfig.figmaCommunityFile : undefined,
     rac: links.rac ? `https://react-aria.adobe.com/${links.rac}` : undefined,
-    radix: links.radix
-      ? `https://www.radix-ui.com/primitives/docs/components/${links.radix}`
-      : undefined,
     source: links.source ? `${COMPONENT_PATH}/${links.source}` : undefined,
     source_native: links.source_native
       ? `${COMPONENT_PATH_NATIVE}/${links.source_native}`

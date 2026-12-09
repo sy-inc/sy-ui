@@ -4,13 +4,13 @@ import type {Key} from "../rac";
 import type {SegmentVariants} from "@sy-inc/styles";
 import type {ComponentPropsWithRef} from "react";
 
-import {useControlledState} from "@react-stately/utils";
 import {segmentVariants} from "@sy-inc/styles";
 import React, {createContext, use} from "react";
 import {
   ToggleButtonGroup as ToggleButtonGroupPrimitive,
   ToggleButton as ToggleButtonPrimitive,
 } from "react-aria-components/ToggleButtonGroup";
+import {useControlledState} from "react-stately/useControlledState";
 
 import {composeTwRenderProps} from "../../utils";
 import {SelectionIndicator as SelectionIndicatorPrimitive} from "../rac/selection-indicator";
