@@ -21,8 +21,11 @@ overrides:
   fast-uri@3: 3.1.9
   colord@2: 2.14.0
   zod@4: 4.6.7
+  cross-spawn@7: 7.1.2
+  minimatch@11: 11.0.12
+  ws@8: 8.23.1
   # Majors/minors past the parent ranges: the parents have no patched release yet.
-  minimatch@10: 11.0.9
+  minimatch@10: 11.0.12
   glob@13: 14.0.6
   esbuild@0.27: 0.28.2
 
