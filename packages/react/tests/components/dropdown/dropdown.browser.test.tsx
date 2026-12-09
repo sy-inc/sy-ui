@@ -1,6 +1,7 @@
 import {render} from "@sy-inc/testing/browser";
 import {page, userEvent} from "vitest/browser";
 
+import {Button} from "@/components/button";
 import {Dropdown} from "@/components/dropdown";
 import {Label} from "@/components/label";
 
@@ -122,6 +123,43 @@ describe("Dropdown (browser)", () => {
     );
     expect(parseFloat(getComputedStyle(both.element()).paddingInlineStart)).toBeGreaterThan(
       parseFloat(getComputedStyle(plain.element()).paddingInlineStart),
+    );
+    await userEvent.keyboard("{Escape}");
+  });
+
+  it("keeps an open trigger unscaled and scrolls the menu rather than the rounded popover", async () => {
+    await page.viewport(390, 320);
+    onTestFinished(() => page.viewport(1280, 720));
+    await render(
+      <Dropdown>
+        <Button>Numbers</Button>
+        <Dropdown.Popover>
+          <Dropdown.Menu>
+            {Array.from({length: 40}, (_, index) => (
+              <Dropdown.Item key={index} id={`n-${index}`} textValue={`Number ${index}`}>
+                <Label>Number {index}</Label>
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Menu>
+        </Dropdown.Popover>
+      </Dropdown>,
+    );
+    const trigger = page.getByRole("button", {name: "Numbers"});
+
+    await trigger.click();
+    const menu = page.getByRole("menu").element();
+    const popover = document.querySelector<HTMLElement>('[data-slot="dropdown-popover"]')!;
+
+    await expect.poll(() => popover.getAnimations().length).toBe(0);
+    // React Aria holds data-pressed for as long as the menu is open; the press scale must not.
+    await expect.element(trigger).toHaveAttribute("data-pressed", "true");
+    await expect
+      .poll(() => new DOMMatrixReadOnly(getComputedStyle(trigger.element()).transform).a)
+      .toBe(1);
+    expect(getComputedStyle(popover).overflowY).toBe("hidden");
+    expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+    expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      popover.getBoundingClientRect().bottom,
     );
     await userEvent.keyboard("{Escape}");
   });

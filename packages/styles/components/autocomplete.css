@@ -115,6 +115,16 @@
   }
 }
 
+/* The real trigger button (it carries the popup semantics) wrapping the indicator. It covers
+   the trigger's inline-end padding (`pe-7`) so that strip is a press target; unsized, it would
+   collapse to 0px around its absolutely positioned chevron. The trigger group draws the ring. */
+.autocomplete__toggle {
+  @apply absolute inset-y-0 end-0 w-7 outline-none;
+
+  /* Cursor */
+  cursor: var(--cursor-interactive);
+}
+
 .autocomplete__indicator {
   @apply absolute inset-y-0 end-2 my-auto flex shrink-0 items-center justify-center text-field-placeholder transition duration-150;
 

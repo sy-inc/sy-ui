@@ -208,7 +208,11 @@ const AutocompleteIndicator = <E extends keyof React.JSX.IntrinsicElements = "sv
       />
     );
 
-  return <ButtonPrimitive>{indicator}</ButtonPrimitive>;
+  return (
+    <ButtonPrimitive className={slots?.toggle()} data-slot="autocomplete-toggle">
+      {indicator}
+    </ButtonPrimitive>
+  );
 };
 
 /* -------------------------------------------------------------------------------------------------

@@ -1,6 +1,10 @@
 import {render} from "@sy-inc/testing/browser";
 import {page, userEvent} from "vitest/browser";
 
+import {Label} from "@/components/label";
+import {ListBox} from "@/components/list-box";
+import {Select} from "@/components/select";
+
 import "../../../../styles/dist/sy-inc.min.css";
 
 import {SelectFixture} from "./fixtures";
@@ -36,6 +40,40 @@ describe("Select (browser)", () => {
       item.getBoundingClientRect().right - parseFloat(getComputedStyle(item).paddingInlineEnd);
 
     expect(contentEnd).toBeLessThanOrEqual(indicator.getBoundingClientRect().left);
+    await userEvent.keyboard("{Escape}");
+  });
+
+  it("scrolls the list box rather than the rounded popover when options overflow", async () => {
+    await page.viewport(390, 320);
+    onTestFinished(() => page.viewport(1280, 720));
+    await render(
+      <Select>
+        <Label>Number</Label>
+        <Select.Trigger>
+          <Select.Value />
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox>
+            {Array.from({length: 40}, (_, index) => (
+              <ListBox.Item key={index} id={`n-${index}`} textValue={`Number ${index}`}>
+                Number {index}
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>,
+    );
+    await page.getByRole("button", {name: "Number"}).click();
+    const listbox = page.getByRole("listbox").element();
+    const popover = document.querySelector<HTMLElement>('[data-slot="select-popover"]')!;
+
+    await expect.poll(() => popover.getAnimations().length).toBe(0);
+    expect(getComputedStyle(popover).overflowY).toBe("hidden");
+    expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight);
+    expect(listbox.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      popover.getBoundingClientRect().bottom,
+    );
     await userEvent.keyboard("{Escape}");
   });
 

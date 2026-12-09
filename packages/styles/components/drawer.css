@@ -39,7 +39,7 @@
   }
 
   &:active,
-  &[data-pressed="true"] {
+  &[data-pressed="true"]:not([aria-expanded="true"]) {
     transform: scale(0.97);
   }
 }

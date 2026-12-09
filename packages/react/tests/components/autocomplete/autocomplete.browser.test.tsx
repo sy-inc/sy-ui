@@ -32,6 +32,13 @@ describe("Autocomplete (browser)", () => {
         </Autocomplete>
       </div>,
     );
+    const trigger = page.getByTestId("animal-trigger").element();
+    const toggle = trigger
+      .querySelector('[data-slot="autocomplete-toggle"]')!
+      .getBoundingClientRect();
+
+    expect(toggle.width).toBeCloseTo(parseFloat(getComputedStyle(trigger).paddingInlineEnd), 0);
+    expect(toggle.height).toBeCloseTo(trigger.clientHeight, 0);
     await page.getByTestId("animal-trigger").click();
     const option = page.getByRole("option", {name: "Dog"});
 

@@ -46,7 +46,7 @@
 
   /* Default active/pressed state - scale transform */
   &:active,
-  &[data-pressed="true"] {
+  &[data-pressed="true"]:not([aria-expanded="true"]) {
     transform: scale(0.97);
   }
 }
@@ -131,6 +131,17 @@
 
   &[data-placement="right"] [data-slot="popover-overlay-arrow"] {
     rotate: 90deg;
+  }
+
+  /* With the menu as a direct child, it scrolls and the popover only clips. A scrollbar on
+     the popover itself is drawn past its rounded corners by classic (non-overlay) scrollbars.
+     Any other content keeps the popover scrolling, so nothing becomes unreachable. */
+  &:has(> [data-slot="dropdown-menu"]) {
+    @apply flex flex-col overflow-hidden;
+  }
+
+  > [data-slot="dropdown-menu"] {
+    @apply min-h-0 scroll-py-1 scrollbar overflow-y-auto overscroll-contain;
   }
 
   /* Menu styles */

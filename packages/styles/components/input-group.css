@@ -38,9 +38,12 @@
     }
   }
 
-  /* Focus within state - only when input/textarea is focused */
-  &:has([data-slot="input-group-input"]:focus),
-  &:has([data-slot="input-group-textarea"]:focus) {
+  /* Focus state - any focused input/textarea in the group, so composed fields
+     (NumberField.Input, SearchField.Input, …) light the ring too. A control focused inside the
+     prefix/suffix (a select, a combo box input, a button) keeps the group ring off. */
+  &:has(:is(input, textarea):focus):not(
+      :has(:is([data-slot="input-group-prefix"], [data-slot="input-group-suffix"]) :focus)
+    ) {
     @apply status-focused-field;
     border-color: var(--field-border-focus);
     --field-fill: var(--field-fill-focus);

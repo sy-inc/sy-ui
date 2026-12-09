@@ -46,8 +46,14 @@
   /* Active / pressed */
   &:active,
   &[data-pressed="true"] {
-    @apply will-change-transform;
     background-color: var(--button-bg-pressed);
+  }
+
+  /* React Aria keeps data-pressed on an overlay trigger for as long as the overlay is open.
+     The fill above is a fine "open" cue, but the scale must only follow a real press. */
+  &:active,
+  &[data-pressed="true"]:not([aria-expanded="true"]) {
+    @apply will-change-transform;
     transform: scale(0.97);
   }
 
@@ -74,7 +80,7 @@
   }
 
   &:active,
-  &[data-pressed="true"] {
+  &[data-pressed="true"]:not([aria-expanded="true"]) {
     transform: scale(0.98);
   }
 }
@@ -87,7 +93,7 @@
   @apply h-11 text-base md:h-10;
 
   &:active,
-  &[data-pressed="true"] {
+  &[data-pressed="true"]:not([aria-expanded="true"]) {
     transform: scale(0.96);
   }
 }

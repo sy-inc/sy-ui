@@ -12,6 +12,7 @@ export const autocompleteVariants = tv({
     clearButton: "autocomplete__clear-button",
     indicator: "autocomplete__indicator",
     popover: "popover popover--list autocomplete__popover",
+    toggle: "autocomplete__toggle",
     trigger: "autocomplete__trigger",
     value: "autocomplete__value",
   },

@@ -196,6 +196,17 @@
     rotate: 90deg;
   }
 
+  /* With the list box as a direct child, it scrolls and the popover only clips. A scrollbar on
+     the popover itself is drawn past its rounded corners by classic (non-overlay) scrollbars.
+     Any other content keeps the popover scrolling, so nothing becomes unreachable. */
+  &:has(> [data-slot="list-box"]) {
+    @apply flex flex-col overflow-hidden;
+  }
+
+  > [data-slot="list-box"] {
+    @apply min-h-0 scroll-py-1 scrollbar overflow-y-auto overscroll-contain;
+  }
+
   /* Listbox styles */
   [data-slot="list-box"] {
     @apply p-1.5 outline-none;
