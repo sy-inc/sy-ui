@@ -22,7 +22,7 @@ const listClassName = [
 
 export function CustomStyles() {
   return (
-    <Tabs className="w-full max-w-sm">
+    <Tabs className="w-full max-w-sm gap-7">
       <Tabs.ListContainer className="rounded-none bg-transparent">
         <Tabs.List aria-label="计费周期" className={listClassName}>
           <Tabs.Tab id="monthly">
@@ -35,10 +35,10 @@ export function CustomStyles() {
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-3 text-sm text-muted" id="monthly">
+      <Tabs.Panel className="text-sm text-muted" id="monthly">
         按月计费，随时可取消。
       </Tabs.Panel>
-      <Tabs.Panel className="pt-3 text-sm text-muted" id="yearly">
+      <Tabs.Panel className="text-sm text-muted" id="yearly">
         年付可节省 20%。
       </Tabs.Panel>
     </Tabs>

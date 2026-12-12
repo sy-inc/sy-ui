@@ -117,6 +117,14 @@ Button tabs on a transparent strip. In horizontal layout the strip spans the ful
 
 <ComponentPreview name="tabs-custom-styles" />
 
+### Spacing
+
+The gap between the tab list and the panel comes only from the root `gap` (`gap-4` by default). `Tabs.Panel` has no margin or padding, so it lines up with sibling columns and nested Tabs don't stack spacing. Adjust it once on the root instead of per panel:
+
+```tsx
+<Tabs className="gap-6">{/* ... */}</Tabs>
+```
+
 ### Global CSS
 
 To customize the Tabs component classes, you can use the `@layer components` directive.

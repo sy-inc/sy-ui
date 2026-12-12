@@ -119,6 +119,14 @@ export default () => (
 
 <ComponentPreview name="tabs-custom-styles" />
 
+### 间距
+
+标签栏与面板之间的距离只由根节点的 `gap` 决定（默认 `gap-4`）。`Tabs.Panel` 本身不带外边距和内边距，因此能与相邻栏对齐，嵌套 Tabs 也不会叠加间距。需要调整时在根节点改一次即可，无需逐个面板覆盖：
+
+```tsx
+<Tabs className="gap-6">{/* ... */}</Tabs>
+```
+
 ### 全局 CSS
 
 若要自定义组件类，可使用 `@layer components` 指令。[了解更多](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes)。

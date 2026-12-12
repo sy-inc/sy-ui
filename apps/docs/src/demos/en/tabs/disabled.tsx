@@ -19,13 +19,13 @@ export function Disabled() {
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-4" id="active">
+      <Tabs.Panel id="active">
         <p>This tab is active and can be selected.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="disabled">
+      <Tabs.Panel id="disabled">
         <p>This content cannot be accessed.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="available">
+      <Tabs.Panel id="available">
         <p>This tab is also available for selection.</p>
       </Tabs.Panel>
     </Tabs>

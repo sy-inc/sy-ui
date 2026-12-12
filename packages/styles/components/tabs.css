@@ -1,6 +1,8 @@
 /* Base tabs component */
 .tabs {
-  @apply flex gap-2;
+  /* gap is the only list-to-panel spacing; panels carry none, so nested Tabs
+     and side-by-side layouts don't stack offsets. Override with e.g. gap-6. */
+  @apply flex gap-4;
 
   /* Orientation styles */
   &[data-orientation="horizontal"] {
@@ -213,25 +215,11 @@
 
 /* Tab panel */
 .tabs__panel {
-  @apply w-full p-2 outline-none;
+  @apply w-full outline-none;
 
-  /* shouldForceMount: inactive panels stay mounted but hidden; exiting panels stay visible for exit animations */
-  &[data-inert="true"]:not([data-exiting="true"]) {
+  /* shouldForceMount: inactive panels stay mounted but hidden */
+  &[data-inert="true"] {
     @apply hidden;
-  }
-
-  /* Exiting animations */
-  &[data-exiting="true"] {
-    @apply absolute start-0 top-0 w-full;
-  }
-
-  /* Orientation spacing */
-  &[data-orientation="horizontal"] {
-    @apply mt-4;
-  }
-
-  &[data-orientation="vertical"] {
-    @apply ms-4;
   }
 }
 

@@ -19,13 +19,13 @@ export function Disabled() {
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-4" id="active">
+      <Tabs.Panel id="active">
         <p>此标签页已启用，可以选择。</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="disabled">
+      <Tabs.Panel id="disabled">
         <p>无法访问此内容。</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="available">
+      <Tabs.Panel id="available">
         <p>此标签页也可以选择。</p>
       </Tabs.Panel>
     </Tabs>

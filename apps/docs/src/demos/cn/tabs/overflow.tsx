@@ -27,7 +27,7 @@ export function Overflow() {
           </Tabs.List>
         </Tabs.ListContainer>
         {items.map((item) => (
-          <Tabs.Panel key={item.id} className="pt-4" id={item.id}>
+          <Tabs.Panel key={item.id} id={item.id}>
             <p>{item.label} 面板内容。</p>
           </Tabs.Panel>
         ))}

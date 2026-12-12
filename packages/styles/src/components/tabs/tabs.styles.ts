@@ -41,7 +41,4 @@ export const tabsVariants = tv({
   },
 });
 
-// Render props that should be excluded from TabsVariants (framework-specific)
-type TabsRenderPropsKeys = "selectedKey";
-
-export type TabsVariants = Omit<VariantProps<typeof tabsVariants>, TabsRenderPropsKeys>;
+export type TabsVariants = VariantProps<typeof tabsVariants>;

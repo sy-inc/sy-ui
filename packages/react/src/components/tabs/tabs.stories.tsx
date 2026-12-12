@@ -41,13 +41,13 @@ const DefaultTemplate = (args: Story["args"]) => {
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
-        <Tabs.Panel className="pt-4" id="overview">
+        <Tabs.Panel id="overview">
           <p>View your project overview and recent activity.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="analytics">
+        <Tabs.Panel id="analytics">
           <p>Track your metrics and analyze performance data.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="reports">
+        <Tabs.Panel id="reports">
           <p>Generate and download detailed reports.</p>
         </Tabs.Panel>
       </Tabs>
@@ -89,10 +89,10 @@ const FitContentTemplate = (args: Story["args"]) => (
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-4" id="overview">
+      <Tabs.Panel id="overview">
         <p>Two short tabs keep their natural content widths.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="analytics">
+      <Tabs.Panel id="analytics">
         <p>The list container still spans the available width.</p>
       </Tabs.Panel>
     </Tabs>
@@ -113,7 +113,7 @@ const LongLabelsTemplate = (args: Story["args"]) => (
         </Tabs.List>
       </Tabs.ListContainer>
       {longLabelItems.map((item) => (
-        <Tabs.Panel key={item.id} className="pt-4" id={item.id}>
+        <Tabs.Panel key={item.id} id={item.id}>
           <p>{item.label} panel content.</p>
         </Tabs.Panel>
       ))}
@@ -136,7 +136,7 @@ const OverflowTemplate = (args: Story["args"]) => {
           </Tabs.List>
         </Tabs.ListContainer>
         {overflowItems.map((item) => (
-          <Tabs.Panel key={item.id} className="pt-4" id={item.id}>
+          <Tabs.Panel key={item.id} id={item.id}>
             <p>{item.label} panel content.</p>
           </Tabs.Panel>
         ))}
@@ -169,23 +169,23 @@ const VerticalTemplate = (args: Story["args"]) => {
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
-        <Tabs.Panel className="px-4" id="account">
+        <Tabs.Panel id="account">
           <h3 className="mb-2 font-semibold">Account Settings</h3>
           <p className="text-sm text-gray-600">Manage your account information and preferences.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="px-4" id="security">
+        <Tabs.Panel id="security">
           <h3 className="mb-2 font-semibold">Security Settings</h3>
           <p className="text-sm text-gray-600">
             Configure two-factor authentication and password settings.
           </p>
         </Tabs.Panel>
-        <Tabs.Panel className="px-4" id="notifications">
+        <Tabs.Panel id="notifications">
           <h3 className="mb-2 font-semibold">Notification Preferences</h3>
           <p className="text-sm text-gray-600">
             Choose how and when you want to receive notifications.
           </p>
         </Tabs.Panel>
-        <Tabs.Panel className="px-4" id="billing">
+        <Tabs.Panel id="billing">
           <h3 className="mb-2 font-semibold">Billing Information</h3>
           <p className="text-sm text-gray-600">
             View and manage your subscription and payment methods.
@@ -215,13 +215,13 @@ const DisabledTabTemplate = (args: Story["args"]) => (
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-4" id="active">
+      <Tabs.Panel id="active">
         <p>This tab is active and can be selected.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="disabled">
+      <Tabs.Panel id="disabled">
         <p>This content cannot be accessed.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="available">
+      <Tabs.Panel id="available">
         <p>This tab is also available for selection.</p>
       </Tabs.Panel>
     </Tabs>
@@ -247,13 +247,13 @@ const DefaultSelectedTemplate = (args: Story["args"]) => (
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-4" id="active">
+      <Tabs.Panel id="active">
         <p>This tab is active and can be selected.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="default">
+      <Tabs.Panel id="default">
         <p>This tab is the default selection.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="available">
+      <Tabs.Panel id="available">
         <p>This tab is available for selection as well.</p>
       </Tabs.Panel>
     </Tabs>
@@ -283,13 +283,13 @@ const ControlledSelectionTemplate = (args: Story["args"]) => {
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
-        <Tabs.Panel className="pt-4" id="active">
+        <Tabs.Panel id="active">
           <p>This tab is active and can be selected.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="controlled">
+        <Tabs.Panel id="controlled">
           <p>This tab is the controlled selection.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="available">
+        <Tabs.Panel id="available">
           <p>This tab is available for selection as well.</p>
         </Tabs.Panel>
       </Tabs>
@@ -330,7 +330,7 @@ const CustomStyleTemplate = (args: Story["args"]) => {
           ["bi-weekly", "Bi-weekly activity"],
           ["monthly", "Monthly activity"],
         ].map(([id, label]) => (
-          <Tabs.Panel key={id} className="pt-4" id={id}>
+          <Tabs.Panel key={id} id={id}>
             {label}
           </Tabs.Panel>
         ))}
@@ -361,13 +361,13 @@ const WithSeparatorTemplate = (args: Story["args"]) => {
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
-        <Tabs.Panel className="pt-4" id="overview">
+        <Tabs.Panel id="overview">
           <p>View your project overview and recent activity.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="analytics">
+        <Tabs.Panel id="analytics">
           <p>Track your metrics and analyze performance data.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="reports">
+        <Tabs.Panel id="reports">
           <p>Generate and download detailed reports.</p>
         </Tabs.Panel>
       </Tabs>
@@ -395,13 +395,13 @@ const SecondaryTemplate = (args: Story["args"]) => {
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
-        <Tabs.Panel className="pt-4" id="overview">
+        <Tabs.Panel id="overview">
           <p>View your project overview and recent activity.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="analytics">
+        <Tabs.Panel id="analytics">
           <p>Track your metrics and analyze performance data.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="pt-4" id="reports">
+        <Tabs.Panel id="reports">
           <p>Generate and download detailed reports.</p>
         </Tabs.Panel>
       </Tabs>
@@ -433,23 +433,23 @@ const SecondaryVerticalTemplate = (args: Story["args"]) => {
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
-        <Tabs.Panel className="px-4" id="account">
+        <Tabs.Panel id="account">
           <h3 className="mb-2 font-semibold">Account Settings</h3>
           <p className="text-sm text-gray-600">Manage your account information and preferences.</p>
         </Tabs.Panel>
-        <Tabs.Panel className="px-4" id="security">
+        <Tabs.Panel id="security">
           <h3 className="mb-2 font-semibold">Security Settings</h3>
           <p className="text-sm text-gray-600">
             Configure two-factor authentication and password settings.
           </p>
         </Tabs.Panel>
-        <Tabs.Panel className="px-4" id="notifications">
+        <Tabs.Panel id="notifications">
           <h3 className="mb-2 font-semibold">Notification Preferences</h3>
           <p className="text-sm text-gray-600">
             Choose how and when you want to receive notifications.
           </p>
         </Tabs.Panel>
-        <Tabs.Panel className="px-4" id="billing">
+        <Tabs.Panel id="billing">
           <h3 className="mb-2 font-semibold">Billing Information</h3>
           <p className="text-sm text-gray-600">
             View and manage your subscription and payment methods.

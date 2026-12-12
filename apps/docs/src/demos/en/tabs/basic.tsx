@@ -19,13 +19,13 @@ export function Basic() {
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-4" id="overview">
+      <Tabs.Panel id="overview">
         <p>View your project overview and recent activity.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="analytics">
+      <Tabs.Panel id="analytics">
         <p>Track your metrics and analyze performance data.</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="reports">
+      <Tabs.Panel id="reports">
         <p>Generate and download detailed reports.</p>
       </Tabs.Panel>
     </Tabs>

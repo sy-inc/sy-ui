@@ -19,13 +19,13 @@ export function Secondary() {
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="pt-4" id="overview">
+      <Tabs.Panel id="overview">
         <p>查看项目概览与近期活动。</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="analytics">
+      <Tabs.Panel id="analytics">
         <p>跟踪指标并分析性能数据。</p>
       </Tabs.Panel>
-      <Tabs.Panel className="pt-4" id="reports">
+      <Tabs.Panel id="reports">
         <p>生成并下载详细报告。</p>
       </Tabs.Panel>
     </Tabs>

@@ -23,19 +23,19 @@ export function SecondaryVertical() {
           </Tabs.Tab>
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel className="px-4" id="account">
+      <Tabs.Panel id="account">
         <h3 className="mb-2 font-semibold">账户 Settings</h3>
         <p className="text-sm text-muted">管理你的账户信息与偏好设置。</p>
       </Tabs.Panel>
-      <Tabs.Panel className="px-4" id="security">
+      <Tabs.Panel id="security">
         <h3 className="mb-2 font-semibold">安全 Settings</h3>
         <p className="text-sm text-muted">配置双重认证与密码设置。</p>
       </Tabs.Panel>
-      <Tabs.Panel className="px-4" id="notifications">
+      <Tabs.Panel id="notifications">
         <h3 className="mb-2 font-semibold">通知偏好</h3>
         <p className="text-sm text-muted">选择接收通知的方式与时间。</p>
       </Tabs.Panel>
-      <Tabs.Panel className="px-4" id="billing">
+      <Tabs.Panel id="billing">
         <h3 className="mb-2 font-semibold">账单 Information</h3>
         <p className="text-sm text-muted">查看并管理订阅与支付方式。</p>
       </Tabs.Panel>
