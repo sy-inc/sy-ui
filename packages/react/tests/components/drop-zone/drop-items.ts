@@ -10,6 +10,13 @@ export const createFileDropItem = (file: File): FileDropItem => ({
   type: file.type,
 });
 
+/** Builds the RAC text item a dragged or pasted link arrives as. */
+export const createTextDropItem = (text: string, type = "text/plain"): DropItem => ({
+  getText: async () => text,
+  kind: "text",
+  types: new Set([type]),
+});
+
 /** Builds a RAC directory item whose entries are walked recursively. */
 export const createDirectoryDropItem = (name: string, entries: DropItem[]): DropItem => ({
   getEntries: async function* () {

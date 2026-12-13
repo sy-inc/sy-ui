@@ -38,6 +38,10 @@ export function BannerField({upload}: {upload: ImageFieldProps["onUpload"]}) {
 
 消费方提供 `onUpload(file, {signal, onProgress})`，返回已存储路径；进度范围为 0–1，并应响应 AbortSignal。进度可选：在 `onProgress` 上报大于 0 的值之前（基于 `fetch` 的上传永远不会上报），框内显示不确定进度条且不显示百分比。`resolveSrc` 将路径转换为展示 URL。成功通过 `onChange` 请求更新路径，移除请求空串 `""`。值始终由父组件控制，取消、校验失败或上传失败保留原值。外部 `value` 改变会取消当前上传，取消后的迟到结果不会覆盖字段。
 
+传入 `onUploadUrl(url, {signal, onProgress})` 后，粘贴或拖入的一条 http(s) 链接会交给它导入（通常由服务端抓取，浏览器不请求该链接），并与文件上传共用上传中、失败、重试、取消这套状态；导入期间框内保留原图，没有本地预览。剪贴板或拖入内容里带文件时文件优先；不是单独一条链接的文本会被忽略。
+
+粘贴默认发给焦点所在的字段。`allowsHoverPaste` 让鼠标悬停的字段也接收粘贴（文件与链接都算）：点击框体会打开文件选择或预览，只用鼠标时焦点不会停在框上。文本框里的粘贴、以及焦点在另一个字段时的粘贴不受影响。它在 document 上监听，悬停时粘贴会替换已有图片，按需开启。
+
 底层组合 `useDropZoneState`、`DropZone.Area`、`DropZone.Trigger` 和 `ImagePreview`。组件不做裁切、存储、多图管理或语言回退决策。
 
 ## 尺寸与状态
@@ -67,6 +71,8 @@ export function BannerField({upload}: {upload: ImageFieldProps["onUpload"]}) {
 | `value` | `string` | 必填，空串表示未设置 |
 | `onChange` | `(path: string) => void` | 必填 |
 | `onUpload` | `(file: File, context: DropZoneUploadContext) => Promise<string>` | 必填 |
+| `onUploadUrl` | `(url: string, context: DropZoneUploadContext) => Promise<string>` | —；导入粘贴或拖入的 http(s) 图片链接并返回已存储路径；不传则忽略粘贴和拖入的文本 |
+| `allowsHoverPaste` | `boolean` | `false`；鼠标悬停在字段上时也接收粘贴 |
 | `resolveSrc` | `(path: string) => string` | 原样返回 |
 | `aria-label` | `string` | —；未组合 `<Label>` 时为字段命名 |
 | `aspectRatio` | `number` | —；正有限数，宽 / 高。不传时框按原图比例显示，且不做比例校验 |

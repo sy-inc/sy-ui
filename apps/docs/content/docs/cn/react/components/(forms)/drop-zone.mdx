@@ -254,6 +254,8 @@ DropZone 使用以下类（[查看源样式](https://github.com/sy-inc/sy-inc/bl
 | `aria-labelledby` | `string` | 未提供 `aria-label` 时必填 | 拖放目标对应的可见标签 ID。 |
 | `isDisabled` | `boolean` | `false` | 拒绝拖放，并使区域变为 `inert`，其中包括卡片在内的所有操作都无法触达。 |
 | `announcement` | `string` | — | 在区域内以视觉隐藏方式渲染的礼貌播报。 |
+| `acceptsLinks` | `boolean` | `false` | 同时把拖入的链接与粘贴的 http(s) 链接交给 `onDrop`（文件始终会）。由 `getAreaProps` 按是否传了 `onUploadUrl` 设置。其他不带文件的拖入直接被拒绝，区域不进入拖入状态。 |
+| `allowsHoverPaste` | `boolean` | `false` | 鼠标悬停在区域上时也接收粘贴（在 document 上监听）；文本框内、或目标在另一个拖放区的粘贴除外。 |
 
 ### DropZone.Slots
 
@@ -333,6 +335,7 @@ Hook 负责文件列表、校验、上传、AbortController、对象 URL 和播�
 | `onChange` | `(files: DropZoneFile[]) => void` | — | 活动列表变化时调用。 |
 | `onRemove` | `(file, files) => void` | — | 卡片被移除后立即调用。 |
 | `onUpload` | `(file: File, context: DropZoneUploadContext) => Promise<TResult>` | — | 上传接受的本地文件。 |
+| `onUploadUrl` | `(url: string, context: DropZoneUploadContext) => Promise<TResult>` | — | 导入粘贴或拖入的 http(s) 链接，状态与文件上传相同；条目带 `sourceUrl`、没有 `file`。不传则忽略文本。 |
 | `onUploadSuccess` | `(file, result) => void` | — | 上传 resolve 后调用。 |
 | `onUploadError` | `(file, error) => void` | — | 上传 reject 后调用。 |
 
@@ -349,7 +352,7 @@ Hook 负责文件列表、校验、上传、AbortController、对象 URL 和播�
 | `addFiles` | `(source: FileList \| File[] \| DropEvent) => Promise<void>` | 校验并追加文件，递归展开目录。 |
 | `remove` | `(id: string) => void` | 立即中止并移除文件，同时释放其预览并调用 `onRemove`/`onChange`；id 不在 `files` 中时空操作。 |
 | `releasePreview` | `(id: string) => void` | 释放该文件的对象 URL。`remove` 会自动调用；供在 `remove` 之外手动清理时使用。 |
-| `retry` | `(id: string) => void` | 重新上传带本地文件的失败条目。 |
+| `retry` | `(id: string) => void` | 重新上传带本地文件的失败条目，或重新导入失败的链接。 |
 | `clear` | `() => void` | 移除所有活动文件。 |
 | `getAreaProps` | `(userProps?) => object` | `DropZone.Area` 属性；用户 `onDrop` 在内部添加后执行。 |
 | `getTriggerProps` | `(userProps?) => object` | `DropZone.Trigger` 属性；用户 `onSelect` 在内部添加后执行，`isDisabled` 会并入 `isFull`。 |
@@ -364,6 +367,7 @@ Hook 负责文件列表、校验、上传、AbortController、对象 URL 和播�
 | `type` | `string` | MIME 类型。 |
 | `file` | `File \| undefined` | 本地文件；恢复条目没有此字段。 |
 | `previewUrl` | `string \| undefined` | 没有本地文件时使用的服务端图片地址。 |
+| `sourceUrl` | `string \| undefined` | 由 `onUploadUrl` 导入的条目所来自的链接；此类条目没有 `file`。 |
 | `status` | `"idle" \| "uploading" \| "complete" \| "failed"` | 上传状态。 |
 | `progress` | `number` | 0 到 1 的进度。 |
 | `result` | `TResult \| undefined` | 上传 resolve 的结果。 |

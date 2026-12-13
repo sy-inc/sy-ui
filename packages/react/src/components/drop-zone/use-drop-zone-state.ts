@@ -7,7 +7,7 @@ import type {DropItem} from "react-aria-components";
 import {useEffect, useRef, useState} from "react";
 import {useControlledState} from "react-stately/useControlledState";
 
-import {formatFileSize, formatFileType, isImageFile} from "./drop-zone-utils";
+import {formatFileSize, formatFileType, isImageFile, parseHttpUrl} from "./drop-zone-utils";
 
 export type DropZoneFileStatus = "idle" | "uploading" | "complete" | "failed";
 
@@ -17,6 +17,8 @@ export interface DropZoneFile<TResult = unknown> {
   size: number;
   type: string;
   file?: File;
+  /** The pasted or dropped link this entry is imported from by `onUploadUrl`; such entries have no `file`. */
+  sourceUrl?: string;
   previewUrl?: string;
   status: DropZoneFileStatus;
   progress: number;
@@ -88,7 +90,7 @@ interface ValidateFilesOptions {
 }
 
 const validateFiles = (files: File[], options: ValidateFilesOptions) => {
-  const {accept, currentCount, errorMessage, maxFileSize, maxFiles} = options;
+  const {accept, currentCount, maxFileSize, maxFiles} = options;
   const room = Math.max(maxFiles - currentCount, 0);
   const accepted: File[] = [];
   const overflowing: File[] = [];
@@ -110,20 +112,42 @@ const validateFiles = (files: File[], options: ValidateFilesOptions) => {
     ] as const
   ).find((entry) => entry.files.length > 0);
 
-  if (!failure) return {accepted, error: null};
-
-  const message =
-    errorMessage?.[failure.code] ??
-    (failure.code === "tooManyFiles"
-      ? `You can upload up to ${maxFiles} file${maxFiles === 1 ? "" : "s"}.`
-      : failure.code === "invalidFileType"
-        ? `Only ${formatAcceptLabel(accept)} are allowed.`
-        : `Each file must be ${formatFileSize(maxFileSize ?? 0)} or smaller.`);
-
   return {
     accepted,
-    error: {accept, maxFileSize, maxFiles, message, ...failure} satisfies DropZoneValidationError,
+    error: failure ? createValidationError(failure.code, failure.files, options) : null,
   };
+};
+
+const createValidationError = (
+  code: DropZoneValidationErrorCode,
+  files: File[],
+  {accept, errorMessage, maxFileSize, maxFiles}: Omit<ValidateFilesOptions, "currentCount">,
+): DropZoneValidationError => ({
+  accept,
+  code,
+  files,
+  maxFileSize,
+  maxFiles,
+  message:
+    errorMessage?.[code] ??
+    (code === "tooManyFiles"
+      ? `You can upload up to ${maxFiles} file${maxFiles === 1 ? "" : "s"}.`
+      : code === "invalidFileType"
+        ? `Only ${formatAcceptLabel(accept)} are allowed.`
+        : `Each file must be ${formatFileSize(maxFileSize ?? 0)} or smaller.`),
+});
+
+/** The link in a drop or paste that carries text only: `text/plain` first, then `text/uri-list`. */
+const findDroppedUrl = async (items: DropItem[]) => {
+  for (const item of items) {
+    if (item.kind !== "text") continue;
+    const type = ["text/plain", "text/uri-list"].find((entry) => item.types.has(entry));
+    const url = type ? parseHttpUrl(await item.getText(type)) : null;
+
+    if (url) return url;
+  }
+
+  return null;
 };
 
 const flattenDropItems = async (
@@ -151,6 +175,11 @@ export interface UseDropZoneStateProps<TResult = unknown> {
   onChange?: (files: DropZoneFile<TResult>[]) => void;
   onRemove?: (file: DropZoneFile<TResult>, files: DropZoneFile<TResult>[]) => void;
   onUpload?: (file: File, context: DropZoneUploadContext) => Promise<TResult>;
+  /**
+   * Imports a pasted or dropped http(s) link (e.g. a server-side fetch) through the same
+   * uploading / failed / retry / cancel states as a file. Omit to ignore pasted and dropped text.
+   */
+  onUploadUrl?: (url: string, context: DropZoneUploadContext) => Promise<TResult>;
   onUploadSuccess?: (file: DropZoneFile<TResult>, result: TResult) => void;
   onUploadError?: (file: DropZoneFile<TResult>, error: unknown) => void;
 }
@@ -184,6 +213,7 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
     onUpload,
     onUploadError,
     onUploadSuccess,
+    onUploadUrl,
   } = props;
   const [files, setFiles] = useControlledState(fileList, defaultFileList ?? EMPTY_FILES, onChange);
   const [validationError, setValidationError] = useState<DropZoneValidationError | null>(null);
@@ -233,7 +263,14 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
     queueMicrotask(() => setAnnouncement(message));
   };
   const upload = (target: DropZoneFile<TResult>) => {
-    if (!onUpload || !target.file) return;
+    const {file, sourceUrl} = target;
+    const start = file
+      ? onUpload && ((context: DropZoneUploadContext) => onUpload(file, context))
+      : sourceUrl && onUploadUrl
+        ? (context: DropZoneUploadContext) => onUploadUrl(sourceUrl, context)
+        : undefined;
+
+    if (!start) return;
     abort(target.id);
     const controller = new AbortController();
 
@@ -245,7 +282,7 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
       result: undefined,
       status: "uploading",
     });
-    onUpload(target.file, {
+    start({
       onProgress: (progress) => {
         if (!controller.signal.aborted)
           patch(target.id, {progress: Math.min(Math.max(progress, 0), 1)});
@@ -277,17 +314,43 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
     if (isDisabled) return;
     const generation = receiveGenerationRef.current;
     const incoming = "items" in source ? await flattenDropItems(source.items) : Array.from(source);
+    // Files win: a link is only read from a drop or paste that carries no file.
+    const sourceUrl =
+      incoming.length === 0 && onUploadUrl && "items" in source
+        ? await findDroppedUrl(source.items)
+        : null;
 
-    if (incoming.length === 0 || generation !== receiveGenerationRef.current) return;
-    const {accepted, error} = validateFiles(incoming, {
+    if ((incoming.length === 0 && !sourceUrl) || generation !== receiveGenerationRef.current)
+      return;
+    const options = {
       accept: toAcceptList(accept),
       currentCount: replace ? 0 : filesRef.current.length,
       errorMessage,
       maxFileSize,
       maxFiles,
-    });
+    };
 
-    if (accepted.length === 0) {
+    let error: DropZoneValidationError | null;
+    let entries: Pick<DropZoneFile<TResult>, "file" | "name" | "size" | "sourceUrl" | "type">[];
+
+    if (sourceUrl) {
+      const full = options.currentCount >= maxFiles;
+
+      error = full ? createValidationError("tooManyFiles", [], options) : null;
+      entries = full ? [] : [{name: sourceUrl, size: 0, sourceUrl, type: ""}];
+    } else {
+      const result = validateFiles(incoming, options);
+
+      error = result.error;
+      entries = result.accepted.map((file) => ({
+        file,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+      }));
+    }
+
+    if (entries.length === 0) {
       setValidationError(error);
 
       return;
@@ -295,14 +358,11 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
     // Validate first: a rejected replacement must not remove or abort the existing files.
     if (replace) clear();
     setValidationError(error);
-    const added = accepted.map<DropZoneFile<TResult>>((file) => ({
-      file,
+    const added = entries.map<DropZoneFile<TResult>>((entry) => ({
+      ...entry,
       id: `drop-zone-file-${nextFileIdRef.current++}`,
-      name: file.name,
       progress: 0,
-      size: file.size,
       status: "idle",
-      type: file.type,
     }));
 
     commit((current) => [...current, ...added]);
@@ -344,7 +404,7 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
   const retry = (id: string) => {
     const target = filesRef.current.find((item) => item.id === id);
 
-    if (target?.file) upload(target);
+    if (target) upload(target);
   };
   const clear = () => {
     receiveGenerationRef.current++;
@@ -375,6 +435,7 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
     // cascades to every card inside. Overflow drops are already rejected by addFiles'
     // own validation (tooManyFiles), so cards stay removable once the list is full.
     return {
+      acceptsLinks: !!onUploadUrl,
       announcement,
       isDisabled: isDisabled || userDisabled === true,
       onDrop: (event: DropEvent) => {

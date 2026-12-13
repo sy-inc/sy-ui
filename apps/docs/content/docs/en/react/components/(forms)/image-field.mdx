@@ -38,6 +38,10 @@ export function BannerField({upload}: {upload: ImageFieldProps["onUpload"]}) {
 
 `onUpload(file, {signal, onProgress})` is supplied by your app and resolves to a stored path. Report progress from 0 to 1 and honor the abort signal. Progress is optional: until `onProgress` reports a value above 0 (a `fetch` upload never does), the frame shows an indeterminate bar with no percentage. Use `resolveSrc` to turn stored paths into display URLs. Upload success requests the new path through `onChange`; removal requests `""`. The parent owns the value. Cancellation, validation failure, and upload failure keep the existing path. Changing `value` cancels a pending transfer; late results from cancelled transfers are ignored.
 
+Pass `onUploadUrl(url, {signal, onProgress})` to import a single pasted or dropped http(s) link (typically fetched by your server; the browser never requests it). It runs through the same uploading, failed, retry, and cancel states as a file. The frame keeps the saved image while importing, since there is no local preview. A file in the same paste or drop wins, and text that is not exactly one link is ignored.
+
+A paste goes to the focused field by default. `allowsHoverPaste` also gives it to the field under the pointer, for files and links alike: clicking the frame opens the picker or the preview, so the mouse alone never leaves focus on it. Pastes in text inputs, or while another field has focus, are left alone. It listens on the document and a hover paste replaces the current image, so enable it deliberately.
+
 ImageField composes `useDropZoneState`, `DropZone.Area`, `DropZone.Trigger`, and `ImagePreview`. It never crops, stores files, manages a gallery, or interprets application languages.
 
 ## Size and states
@@ -67,6 +71,8 @@ The empty frame is a file picker with a dashed outline. Feedback inside the fram
 | `value` | `string` | Required; empty string means empty |
 | `onChange` | `(path: string) => void` | Required |
 | `onUpload` | `(file: File, context: DropZoneUploadContext) => Promise<string>` | Required |
+| `onUploadUrl` | `(url: string, context: DropZoneUploadContext) => Promise<string>` | —; imports a pasted or dropped http(s) image link and resolves the stored path; omit to ignore pasted and dropped text |
+| `allowsHoverPaste` | `boolean` | `false`; also take a paste while the pointer rests on the field |
 | `resolveSrc` | `(path: string) => string` | Identity |
 | `aria-label` | `string` | —; names the field when no `<Label>` is composed |
 | `aspectRatio` | `number` | —; positive finite width / height. Omitted: the frame follows the image's own proportions and no ratio check runs |

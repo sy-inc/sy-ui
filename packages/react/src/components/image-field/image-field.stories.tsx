@@ -16,8 +16,8 @@ const banner = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.
 const images: Record<string, string> = {"/banner.svg": banner, "/square.svg": square};
 const resolveSrc = (path: string) => images[path] ?? path;
 
-// Local Storybook upload: the selected file is the result, without a storage service.
-const upload: ImageFieldProps["onUpload"] = async (file, {onProgress, signal}) => {
+// A transfer that takes a moment and honors cancellation.
+const transfer = async ({onProgress, signal}: Parameters<ImageFieldProps["onUpload"]>[1]) => {
   signal.throwIfAborted();
   await new Promise<void>((resolve, reject) => {
     const cancel = () => {
@@ -33,8 +33,22 @@ const upload: ImageFieldProps["onUpload"] = async (file, {onProgress, signal}) =
     onProgress(0.64);
   });
   signal.throwIfAborted();
+};
+
+// Local Storybook upload: the selected file is the result, without a storage service.
+const upload: ImageFieldProps["onUpload"] = async (file, context) => {
+  await transfer(context);
 
   return URL.createObjectURL(file);
+};
+
+// Stands in for a server-side import: the link itself becomes the stored path.
+const importUrl: NonNullable<ImageFieldProps["onUploadUrl"]> = async (url, context) => {
+  await transfer(context);
+  if (!/\.(avif|gif|jpe?g|png|svg|webp)([?#]|$)/i.test(url))
+    throw new Error("This link is not an image");
+
+  return url;
 };
 
 function useStoryValue(initialValue: string) {
@@ -184,6 +198,31 @@ export const Composition: Story = {
     ),
     value: "/square.svg",
   },
+};
+
+// `onUploadUrl` imports a pasted or dragged link through the same states as a file; a link that
+// is not an image fails with retry in the toolbar. `allowsHoverPaste` sends a paste (link or
+// image) to the field under the pointer, so neither field needs focus first.
+export const LinkImport: Story = {
+  args: {
+    allowsHoverPaste: true,
+    aspectRatio: undefined,
+    getUploadErrorMessage: (error) => (error instanceof Error ? error.message : null),
+    onUploadUrl: importUrl,
+    recommendedWidth: undefined,
+  },
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-10">
+        <Example {...args}>{parts("Logo")}</Example>
+        <Example {...args}>{parts("Banner")}</Example>
+      </div>
+      <Description>
+        Copy an image link or an image, rest the pointer on a field and paste. Dragging a link onto
+        a field imports it too.
+      </Description>
+    </div>
+  ),
 };
 
 // Recipe: the default pill restyled into a hover overlay using only the exported parts.

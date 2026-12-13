@@ -239,6 +239,104 @@ describe("ImageField (browser)", () => {
     expect(onPick).toHaveBeenCalledOnce();
   });
 
+  it("supports allowsHoverPaste for the hovered field only, and never over a paste aimed at another field", async () => {
+    const calls: string[] = [];
+    const field = (name: string, allowsHoverPaste: boolean) => (
+      <ImageField
+        accept="image/*"
+        allowsHoverPaste={allowsHoverPaste}
+        aria-label={name}
+        aspectRatio={1}
+        value=""
+        onChange={() => {}}
+        onUpload={() => {
+          calls.push(name);
+
+          return new Promise<string>(() => {});
+        }}
+      />
+    );
+
+    await render(
+      <div className="flex gap-20 p-10">
+        {field("Hover", true)}
+        {field("Focus only", false)}
+        <button type="button">Elsewhere</button>
+      </div>,
+    );
+    const frames = document.querySelectorAll<HTMLElement>('[data-slot="image-field-frame"]');
+    const elsewhere = page.getByRole("button", {name: "Elsewhere"});
+
+    // No field hovered, nothing focused in a field: the paste belongs to nobody.
+    await userEvent.hover(elsewhere);
+    paste(document.body);
+    // Hovering a field that did not opt in changes nothing.
+    await userEvent.hover(frames[1]!);
+    paste(document.body);
+    expect(calls).toEqual([]);
+
+    // Focus elsewhere on the page does not block the hovered field.
+    await elsewhere.click();
+    await userEvent.hover(frames[0]!);
+    paste(elsewhere.element());
+    await expect.poll(() => calls).toEqual(["Hover"]);
+
+    // Still hovering the first field: a paste aimed at the second one stays with the second.
+    paste(frames[1]!.querySelector("button")!);
+    await expect.poll(() => calls).toEqual(["Hover", "Focus only"]);
+  });
+
+  it("refuses a text drag it would ignore and accepts a dragged link only with onUploadUrl", async () => {
+    const link = "https://cdn.example.test/banner.png";
+    const onUploadUrl = vi.fn((_url: string) => new Promise<string>(() => {}));
+    const field = (name: string, handler?: typeof onUploadUrl) => (
+      <ImageField
+        aria-label={name}
+        aspectRatio={1}
+        value=""
+        onChange={() => {}}
+        onUpload={async () => "/uploaded.png"}
+        onUploadUrl={handler}
+      />
+    );
+    const drag = (area: Element, type: string, text: string, ...events: string[]) => {
+      const transfer = new DataTransfer();
+
+      transfer.setData(type, text);
+      for (const event of events)
+        area.dispatchEvent(new DragEvent(event, {bubbles: true, dataTransfer: transfer}));
+    };
+
+    await render(
+      <div className="flex gap-20 p-10">
+        {field("Files only")}
+        {field("Links", onUploadUrl)}
+      </div>,
+    );
+    const [filesOnly, links] = document.querySelectorAll('[data-slot="drop-zone-area"]');
+    const promises = (area: Element) => !!area.textContent?.includes("Release to upload");
+
+    // With onUploadUrl, selected text is refused even when it reads like a link...
+    drag(links!, "text/plain", "https://cdn.example.test/selected.png", "dragenter", "dragover");
+    expect(promises(links!)).toBe(false);
+    drag(links!, "text/plain", "https://cdn.example.test/selected.png", "drop");
+    // ...and a dragged link is imported.
+    drag(links!, "text/uri-list", link, "dragenter", "dragover");
+    await expect.poll(() => promises(links!)).toBe(true);
+    drag(links!, "text/uri-list", link, "drop");
+    await expect.poll(() => onUploadUrl.mock.calls.map(([url]) => url)).toEqual([link]);
+
+    // Without onUploadUrl a dragged link is refused: no "release to upload" promise.
+    drag(filesOnly!, "text/uri-list", link, "dragenter", "dragover");
+    expect(promises(filesOnly!)).toBe(false);
+    // Control: the same area still accepts a file.
+    const transfer = new DataTransfer();
+
+    transfer.items.add(new File(["svg"], "logo.svg", {type: "image/svg+xml"}));
+    filesOnly!.dispatchEvent(new DragEvent("dragenter", {bubbles: true, dataTransfer: transfer}));
+    await expect.poll(() => promises(filesOnly!)).toBe(true);
+  });
+
   it("hides the default toolbar on an empty frame", async () => {
     await render(
       <ImageField

@@ -27,7 +27,13 @@ import {CloseButton} from "../close-button";
 import {EyeIcon, FileShapeIcon, UploadCloudIcon} from "../icons";
 import {ProgressBarFill, ProgressBarRoot, ProgressBarTrack} from "../progress-bar/progress-bar";
 
-import {formatFileSize, formatFileType, getFileFormatColor, isImageFile} from "./drop-zone-utils";
+import {
+  formatFileSize,
+  formatFileType,
+  getFileFormatColor,
+  isImageFile,
+  parseHttpUrl,
+} from "./drop-zone-utils";
 
 type DropZoneContextValue = {slots?: ReturnType<typeof dropZoneVariants>};
 const DropZoneContext = createContext<DropZoneContextValue>({});
@@ -63,9 +69,22 @@ const DropZoneRoot = <E extends keyof React.JSX.IntrinsicElements = "div">({
 
 export type DropZoneAreaProps = ComponentPropsWithRef<typeof DropZonePrimitive> & {
   announcement?: string;
+  /**
+   * Also receive a paste while the pointer rests on the area, unless it is aimed at a text input
+   * or another drop zone. Listens on the document. @default false
+   */
+  allowsHoverPaste?: boolean;
+  /**
+   * Also pass dragged links and pasted http(s) links to `onDrop`; files always reach it.
+   * `useDropZoneState` sets it from `onUploadUrl`. Any other drag without files is refused, so the
+   * area never looks droppable for it. @default false
+   */
+  acceptsLinks?: boolean;
 } & ({"aria-label": string} | {"aria-labelledby": string});
 
 const DropZoneArea = ({
+  acceptsLinks = false,
+  allowsHoverPaste = false,
   announcement,
   "aria-describedby": ariaDescribedBy,
   children,
@@ -91,36 +110,62 @@ const DropZoneArea = ({
     // RAC handles paste only on its hidden drop target and filters DOM clipboard props.
     // Listen on the Area to include its visible controls, then use the same onDrop pipeline.
     const paste = (event: ClipboardEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+
+      if (event.defaultPrevented || target?.closest("input, textarea, [contenteditable]")) return;
+      // Hover paste: a paste aimed at another drop zone stays there.
       if (
-        event.defaultPrevented ||
-        (event.target instanceof Element &&
-          event.target.closest("input, textarea, [contenteditable]"))
+        !area.contains(target) &&
+        (target?.closest('[data-slot="drop-zone-area"]') || !area.matches(":hover"))
       )
         return;
       const files = Array.from(event.clipboardData?.files ?? []);
+      // Files win, as in a drop: the text is only read when the clipboard carries no file.
+      const url =
+        !files.length && acceptsLinks
+          ? parseHttpUrl(event.clipboardData?.getData("text/plain") ?? "")
+          : null;
 
-      if (!files.length || !onDropRef.current) return;
+      if ((!files.length && !url) || !onDropRef.current) return;
       event.preventDefault();
       event.stopPropagation();
       onDropRef.current({
         dropOperation: "copy",
-        items: files.map((file) => ({
-          getFile: async () => file,
-          getText: async () => file.text(),
-          kind: "file",
-          name: file.name,
-          type: file.type,
-        })),
+        items: url
+          ? [{getText: async () => url, kind: "text", types: new Set(["text/plain"])}]
+          : files.map((file) => ({
+              getFile: async () => file,
+              getText: async () => file.text(),
+              kind: "file",
+              name: file.name,
+              type: file.type,
+            })),
         type: "drop",
         x: 0,
         y: 0,
       });
     };
+    // A drag `onDrop` would ignore never reaches RAC, so the area never looks droppable for it.
+    // Native types, because RAC's cannot tell text from files of unknown type.
+    const refuse = (event: DragEvent) => {
+      const types = event.dataTransfer?.types ?? [];
 
-    area.addEventListener("paste", paste);
+      if (types.includes("Files") || (acceptsLinks && types.includes("text/uri-list"))) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "none";
+    };
+    const dragEvents = ["dragenter", "dragover", "dragleave", "drop"] as const;
+    const source: Node = allowsHoverPaste ? area.ownerDocument : area;
 
-    return () => area.removeEventListener("paste", paste);
-  }, [inert, isDisabled]);
+    source.addEventListener("paste", paste as EventListener);
+    dragEvents.forEach((type) => area.addEventListener(type, refuse));
+
+    return () => {
+      source.removeEventListener("paste", paste as EventListener);
+      dragEvents.forEach((type) => area.removeEventListener(type, refuse));
+    };
+  }, [acceptsLinks, allowsHoverPaste, inert, isDisabled]);
 
   return (
     <DropZonePrimitive
@@ -583,11 +628,15 @@ const DropZoneSlots = <TResult,>({className, state, ...props}: DropZoneSlotsProp
           <DropZoneSlot key={item.id} isEmpty={false} isLeaving={leavingIds.has(item.id)}>
             <DropZoneFileItem isDisabled={state.isDisabled} status={item.status}>
               <DropZoneFileHeader>
-                <DropZoneFileFormatIcon format={formatFileType(item.type, item.name)} />
+                <DropZoneFileFormatIcon
+                  format={formatFileType(item.type, item.sourceUrl?.split(/[?#]/)[0] ?? item.name)}
+                />
                 <DropZoneFileInfo>
                   <DropZoneFileName>{item.name}</DropZoneFileName>
                   <DropZoneFileMeta>
-                    {item.status === "failed" ? item.errorMessage : formatFileSize(item.size)}
+                    {item.status === "failed"
+                      ? item.errorMessage
+                      : !item.sourceUrl && formatFileSize(item.size)}
                   </DropZoneFileMeta>
                   {item.status === "uploading" && (
                     <DropZoneFileProgress
@@ -597,7 +646,7 @@ const DropZoneSlots = <TResult,>({className, state, ...props}: DropZoneSlotsProp
                     />
                   )}
                 </DropZoneFileInfo>
-                {item.status === "failed" && !!item.file && (
+                {item.status === "failed" && !!(item.file || item.sourceUrl) && (
                   <DropZoneFileRetryTrigger
                     isDisabled={state.isDisabled}
                     onPress={() => state.retry(item.id)}

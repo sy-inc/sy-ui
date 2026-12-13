@@ -607,4 +607,78 @@ describe("ImageField", () => {
     await user.click(screen.getByRole("button", {name: "Remove image"}));
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  describe("link import", () => {
+    const link = "https://cdn.example.test/banner.png";
+    // `false` when the field claimed the paste (preventDefault).
+    const pasteText = (text: string) =>
+      fireEvent.paste(screen.getByRole("button", {name: "Drop, paste or click to upload"}), {
+        clipboardData: {files: [], getData: () => text},
+      });
+
+    it("supports importing a pasted link through the uploading, failure, retry and success states", async () => {
+      const calls: {resolve: (path: string) => void; reject: (error: Error) => void}[] = [];
+      const onUploadUrl = vi.fn(
+        (_: string, __: DropZoneUploadContext) =>
+          new Promise<string>((resolve, reject) => calls.push({reject, resolve})),
+      );
+      const onChange = vi.fn();
+      const user = setupUser();
+
+      render(<Controlled {...props} onChange={onChange} onUploadUrl={onUploadUrl} />);
+      expect(pasteText(` ${link}\n`)).toBe(false);
+      await waitFor(() =>
+        expect(onUploadUrl).toHaveBeenCalledWith(
+          link,
+          expect.objectContaining({signal: expect.any(AbortSignal)}),
+        ),
+      );
+      expect(screen.getByRole("button", {name: "Cancel upload"})).toBeInTheDocument();
+      expect(document.querySelector('[data-slot="image-field-feedback"]')).toBeInTheDocument();
+
+      await act(async () => calls[0]!.reject(new Error("failed")));
+      expect(screen.getByRole("alert")).toHaveTextContent("Upload failed");
+      await user.click(screen.getByRole("button", {name: "Retry upload"}));
+      expect(onUploadUrl).toHaveBeenCalledTimes(2);
+      expect(onUploadUrl.mock.calls[1]![0]).toBe(link);
+
+      await act(async () => calls[1]!.resolve("/imported.png"));
+      expect(onChange).toHaveBeenCalledWith("/imported.png");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      // Nothing local to bridge with: the frame waits for the stored image.
+      expect(handoff()).toBeNull();
+    });
+
+    it("supports cancelling a link import, which aborts its signal and keeps the value", async () => {
+      let signal: AbortSignal | undefined;
+      const onChange = vi.fn();
+      const user = setupUser();
+
+      render(
+        <Controlled
+          {...props}
+          onChange={onChange}
+          onUploadUrl={(_, context) => {
+            signal = context.signal;
+
+            return new Promise<string>(() => {});
+          }}
+        />,
+      );
+      pasteText(link);
+      await user.click(await screen.findByRole("button", {name: "Cancel upload"}));
+      expect(signal?.aborted).toBe(true);
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("leaves pasted text alone without onUploadUrl or when it is not a single link", () => {
+      const onUploadUrl = vi.fn(async () => "/imported.png");
+      const view = render(<ImageField {...props} />);
+
+      expect(pasteText(link)).toBe(true);
+      view.rerender(<ImageField {...props} onUploadUrl={onUploadUrl} />);
+      expect(pasteText(`see ${link}`)).toBe(true);
+      expect(onUploadUrl).not.toHaveBeenCalled();
+    });
+  });
 });

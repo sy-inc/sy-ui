@@ -13,7 +13,12 @@ import {expectTypeOf} from "vitest";
 import {DropZone, formatFileType, useDropZoneState} from "@/components/drop-zone";
 import {FieldError} from "@/components/field-error";
 
-import {createDirectoryDropItem, createDropEvent, createFileDropItem} from "./drop-items";
+import {
+  createDirectoryDropItem,
+  createDropEvent,
+  createFileDropItem,
+  createTextDropItem,
+} from "./drop-items";
 import {UploadDropZone} from "./fixtures";
 
 const png = (name: string, size = 8) => new File([new Uint8Array(size)], name, {type: "image/png"});
@@ -102,6 +107,9 @@ describe("DropZone", () => {
         "proposal.docx",
       ),
     ).toBe("DOCX");
+    // A path names its format by its last segment, never by a dotted host or folder.
+    expect(formatFileType("", "https://example.com/image")).toBe("FILE");
+    expect(formatFileType("", "/uploads/v1.2/logo.svg")).toBe("SVG");
   });
 
   describe("rows and removal", () => {
@@ -339,6 +347,56 @@ describe("DropZone", () => {
       expect(probe.state.getAreaProps().isDisabled).toBe(false);
     });
 
+    it("supports importing a dropped link through onUploadUrl, with retry, files first and the file limit", async () => {
+      const link = "https://cdn.example.test/a.png?w=640";
+      const drop = (...items: Parameters<typeof createDropEvent>[0]) =>
+        act(async () => probe.state.addFiles(createDropEvent(items)));
+      const onUploadUrl = vi
+        .fn<(url: string) => Promise<string>>()
+        .mockRejectedValueOnce(new Error("Blocked"))
+        .mockResolvedValue("stored");
+      const probe = stateProbe();
+      const user = setupUser();
+      const view = render(<UploadDropZone maxFiles={2} onState={probe.onState} />);
+
+      // Without the handler, dropped text is ignored as before.
+      await drop(createTextDropItem(link));
+      expect(probe.state.files).toHaveLength(0);
+
+      view.rerender(
+        <UploadDropZone
+          maxFiles={2}
+          onState={probe.onState}
+          onUpload={async () => "file"}
+          onUploadUrl={onUploadUrl}
+        />,
+      );
+      await drop(createTextDropItem("not a link"));
+      expect(probe.state.files).toHaveLength(0);
+      await drop(createTextDropItem(`${link}\r\n`, "text/uri-list"));
+      expect(probe.state.files[0]).toMatchObject({name: link, sourceUrl: link, status: "failed"});
+      expect(screen.getByText("Blocked")).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-slot="drop-zone-file-format-icon-badge"]'),
+      ).toHaveTextContent(/^PNG$/);
+
+      await user.click(screen.getByRole("button", {name: "Retry"}));
+      await waitFor(() => expect(probe.state.files[0]).toMatchObject({status: "complete"}));
+      expect(onUploadUrl).toHaveBeenLastCalledWith(
+        link,
+        expect.objectContaining({signal: expect.any(AbortSignal)}),
+      );
+
+      // A file in the same drop wins over its text.
+      await drop(createTextDropItem(link), createFileDropItem(png("a.png")));
+      expect(onUploadUrl).toHaveBeenCalledTimes(2);
+      expect(probe.state.files.map((item) => item.name)).toEqual([link, "a.png"]);
+
+      await drop(createTextDropItem(link));
+      expect(probe.state.validationError).toMatchObject({code: "tooManyFiles"});
+      expect(onUploadUrl).toHaveBeenCalledTimes(2);
+    });
+
     it("does not offer retry for restored files and uses their server preview URL", () => {
       const restored: DropZoneFile = {
         id: "restored",
@@ -432,6 +490,7 @@ describe("DropZone", () => {
       render(<StateHarness onState={probe.onState} />);
 
       expect(Object.keys(probe.state.getAreaProps()).sort()).toEqual([
+        "acceptsLinks",
         "announcement",
         "isDisabled",
         "onDrop",

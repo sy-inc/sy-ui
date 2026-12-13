@@ -56,6 +56,17 @@ export interface ImageFieldProps extends Omit<ComponentPropsWithRef<"div">, "onC
   value: string;
   onChange: (value: string) => void;
   onUpload: NonNullable<UseDropZoneStateProps<string>["onUpload"]>;
+  /**
+   * Imports a pasted or dropped http(s) image link (e.g. a server-side fetch) and resolves the stored path,
+   * through the same uploading / failed / retry / cancel states as a file. Omit to ignore pasted and dropped text.
+   */
+  onUploadUrl?: UseDropZoneStateProps<string>["onUploadUrl"];
+  /**
+   * Also take a paste while the pointer rests on the field, unless it is aimed at a text input or
+   * another field. Clicking the frame opens a picker or the preview, so the mouse alone never
+   * leaves focus on it. @default false
+   */
+  allowsHoverPaste?: boolean;
   resolveSrc?: (path: string) => string;
   /** Width / height. Omit to follow the image's own proportions and skip the ratio check. */
   aspectRatio?: number;
@@ -112,6 +123,7 @@ const useImageFieldContext = () => {
 
 export function ImageFieldRoot({
   accept = "image/jpeg,image/png,image/webp,image/gif",
+  allowsHoverPaste = false,
   "aria-label": ariaLabel,
   aspectRatio,
   children,
@@ -123,6 +135,7 @@ export function ImageFieldRoot({
   maxFileSize,
   onChange,
   onUpload,
+  onUploadUrl,
   recommendedWidth,
   ref,
   resolveSrc = identity,
@@ -156,6 +169,7 @@ export function ImageFieldRoot({
       state.clear();
       onChange(path);
     },
+    onUploadUrl,
   });
   // Persisted paths never become synthetic Files. An external reset invalidates the current transfer.
   const clearOnReset = useEffectEvent(() => state.clear());
@@ -255,6 +269,7 @@ export function ImageFieldRoot({
       <DropZone.Area
         {...state.getAreaProps()}
         {...(ariaLabel ? {"aria-label": ariaLabel} : {"aria-labelledby": labelId})}
+        allowsHoverPaste={allowsHoverPaste}
         className={slots.area()}
         onDrop={(event) => {
           void state.replaceFiles(event);
@@ -639,7 +654,9 @@ export function ImageFieldWarning(props: ImageFieldGuidanceProps) {
 export function ImageFieldSize(props: ImageFieldGuidanceProps) {
   const c = useImageFieldContext();
   const {aspectRatio, labels, loaded, recommendedWidth, warning} = c;
-  const format = formatFileType(c.file?.type, c.file?.name ?? c.value.split(/[?#]/)[0]);
+  // A link import keeps the saved image on screen, so only a local file names the format.
+  const local = c.file?.file;
+  const format = formatFileType(local?.type, local?.name ?? c.value.split(/[?#]/)[0]);
   const size = loaded?.width
     ? `${loaded.width} × ${loaded.height}${format === "FILE" ? "" : ` · ${format}`}`
     : recommendedWidth

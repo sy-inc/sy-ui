@@ -256,6 +256,8 @@ Wraps React Aria's `DropZone`, including `ref`. Supply either `aria-label` or `a
 | `aria-labelledby` | `string` | Required unless `aria-label` is provided | ID of the visible label for the drop target. |
 | `isDisabled` | `boolean` | `false` | Rejects drops and makes the area `inert`, so every action inside — including on cards — is unreachable. |
 | `announcement` | `string` | — | Polite live announcement rendered visually hidden inside the area. |
+| `acceptsLinks` | `boolean` | `false` | Also passes dragged links and pasted http(s) links to `onDrop` (files always reach it). Set by `getAreaProps` from `onUploadUrl`. Any other drag without files is refused, so the area never enters its drop-target state. |
+| `allowsHoverPaste` | `boolean` | `false` | Also receives a paste while the pointer rests on the area (listens on the document), except in text inputs or when aimed at another drop zone. |
 
 ### DropZone.Slots
 
@@ -335,6 +337,7 @@ The hook owns the file list, validation, uploads, abort controllers, object URLs
 | `onChange` | `(files: DropZoneFile[]) => void` | — | Called when the active list changes. |
 | `onRemove` | `(file, files) => void` | — | Called immediately after a card is removed. |
 | `onUpload` | `(file: File, context: DropZoneUploadContext) => Promise<TResult>` | — | Uploads an accepted local file. |
+| `onUploadUrl` | `(url: string, context: DropZoneUploadContext) => Promise<TResult>` | — | Imports a pasted or dropped http(s) link through the same states as a file; its entry has `sourceUrl` and no `file`. Omit to ignore text. |
 | `onUploadSuccess` | `(file, result) => void` | — | Called after an upload resolves. |
 | `onUploadError` | `(file, error) => void` | — | Called after an upload rejects. |
 
@@ -351,7 +354,7 @@ The hook owns the file list, validation, uploads, abort controllers, object URLs
 | `addFiles` | `(source: FileList \| File[] \| DropEvent) => Promise<void>` | Validates and appends files, recursively expanding directories. |
 | `remove` | `(id: string) => void` | Aborts and removes a file immediately, releasing its preview and calling `onRemove`/`onChange` right away. A no-op if the id isn't in `files`. |
 | `releasePreview` | `(id: string) => void` | Revokes that file's object URL. `remove` calls this automatically; exposed for manual cleanup outside `remove`. |
-| `retry` | `(id: string) => void` | Re-runs `onUpload` for a local failed file. |
+| `retry` | `(id: string) => void` | Re-runs `onUpload` for a local failed file, or `onUploadUrl` for a failed link. |
 | `clear` | `() => void` | Removes every active file. |
 | `getAreaProps` | `(userProps?) => object` | Props for `DropZone.Area`; user `onDrop` runs after internal addition. |
 | `getTriggerProps` | `(userProps?) => object` | Props for `DropZone.Trigger`; user `onSelect` runs after internal addition. `isDisabled` folds in `isFull`. |
@@ -366,6 +369,7 @@ The hook owns the file list, validation, uploads, abort controllers, object URLs
 | `type` | `string` | MIME type. |
 | `file` | `File \| undefined` | Local payload, absent for restored entries. |
 | `previewUrl` | `string \| undefined` | Server preview URL for an entry without `file`. |
+| `sourceUrl` | `string \| undefined` | The link an entry imported by `onUploadUrl` came from; such entries have no `file`. |
 | `status` | `"idle" \| "uploading" \| "complete" \| "failed"` | Upload status. |
 | `progress` | `number` | Progress from 0 to 1. |
 | `result` | `TResult \| undefined` | Resolved upload result. |

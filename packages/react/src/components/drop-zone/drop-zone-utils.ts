@@ -10,9 +10,10 @@ export const formatFileSize = (size: number) => {
   return `${value >= 10 || unitIndex === 0 ? value.toFixed(0) : value.toFixed(1)} ${SIZE_UNITS[unitIndex]}`;
 };
 
-/** Short uppercase format label for `DropZone.FileFormatIcon`, e.g. `PNG`. */
+/** Short uppercase format label for `DropZone.FileFormatIcon`, e.g. `PNG`. A path's extension is read from its last segment. */
 export const formatFileType = (type?: string, name?: string) => {
-  const extension = name?.includes(".") ? name.split(".").at(-1)?.trim() : undefined;
+  const base = name?.split("/").at(-1);
+  const extension = base?.includes(".") ? base.split(".").at(-1)?.trim() : undefined;
 
   if (extension) return extension.toUpperCase();
 
@@ -66,4 +67,11 @@ export const isImageFile = (file: {name: string; type: string}) => {
   const extension = file.name.split(".").at(-1)?.toLowerCase().trim();
 
   return extension ? IMAGE_EXTENSIONS.has(extension) : false;
+};
+
+/** A pasted or dropped text that is exactly one http(s) link, else `null`. */
+export const parseHttpUrl = (text: string) => {
+  const value = text.trim();
+
+  return /^https?:\/\/\S+$/.test(value) ? value : null;
 };
