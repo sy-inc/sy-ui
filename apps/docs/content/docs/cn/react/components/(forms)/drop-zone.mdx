@@ -264,6 +264,9 @@ DropZone 使用以下类（[查看源样式](https://github.com/sy-inc/sy-inc/bl
 | 属性 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
 | `state` | `UseDropZoneStateResult` | — | `useDropZoneState()` 的返回值。 |
+| `labels` | `Partial<DropZoneSlotsLabels>` | 英文文案 | 翻译 `Slots` 自己渲染的文案：`select`（空方块）、`preview`（预览按钮）、`retry`（重试按钮），按文件名生成的 `uploading(name)`（进度）与 `remove(name)`（移除按钮），以及 `failed(error)`（失败行文案）。 |
+
+失败行默认显示 `onUpload` / `onUploadUrl` reject 的 `Error.message`，没有时显示 `Upload failed`。用 `labels.failed` 把 reject 的错误转成本地化文案。
 
 ### DropZone.Trigger
 
@@ -349,7 +352,7 @@ Hook 负责文件列表、校验、上传、AbortController、对象 URL 和播�
 | `validationError` | `DropZoneValidationError \| null` | 最近一次拒绝的文件与可直接渲染的文案。 |
 | `previews` | `Record<string, {url: string}>` | 以文件 id 索引的本地图片对象 URL。 |
 | `announcement` | `string` | 上传完成或失败的礼貌播报。 |
-| `addFiles` | `(source: FileList \| File[] \| DropEvent) => Promise<void>` | 校验并追加文件，递归展开目录。 |
+| `addFiles` | `(source: FileList \| File[] \| DropEvent \| string) => Promise<void>` | 校验并追加文件，递归展开目录。字符串按一条 http(s) 链接交给 `onUploadUrl`（例如文本框里输入的链接）；没有 `onUploadUrl` 或不是链接时忽略。 |
 | `remove` | `(id: string) => void` | 立即中止并移除文件，同时释放其预览并调用 `onRemove`/`onChange`；id 不在 `files` 中时空操作。 |
 | `releasePreview` | `(id: string) => void` | 释放该文件的对象 URL。`remove` 会自动调用；供在 `remove` 之外手动清理时使用。 |
 | `retry` | `(id: string) => void` | 重新上传带本地文件的失败条目，或重新导入失败的链接。 |
@@ -372,7 +375,6 @@ Hook 负责文件列表、校验、上传、AbortController、对象 URL 和播�
 | `progress` | `number` | 0 到 1 的进度。 |
 | `result` | `TResult \| undefined` | 上传 resolve 的结果。 |
 | `error` | `unknown` | 上传 reject 的错误。 |
-| `errorMessage` | `React.ReactNode` | 可直接渲染的失败文案。 |
 
 ### 工具函数
 
@@ -392,6 +394,6 @@ isImageFile({name: 'photo.png', type: 'image/png'}); // true
 
 ## 替换与粘贴
 
-`state.replaceFiles(source)` 接受与 `addFiles` 相同的 FileList、File 数组或 DropEvent。先校验再替换整个列表，拒绝的新文件不会删除旧文件或中止旧上传；接受后中止旧任务、释放预览，再开始新上传。自定义控件应遵守 `state.isDisabled`。替换选择器可从 `getTriggerProps()` 获取格式设置，将 `isDisabled` 覆盖为 `state.isDisabled`，并让 `onSelect` 调用 `replaceFiles`。
+`state.replaceFiles(source)` 接受与 `addFiles` 相同的 FileList、File 数组、DropEvent 或链接字符串。先校验再替换整个列表，拒绝的新文件不会删除旧文件或中止旧上传；接受后中止旧任务、释放预览，再开始新上传。自定义控件应遵守 `state.isDisabled`。替换选择器可从 `getTriggerProps()` 获取格式设置，将 `isDisabled` 覆盖为 `state.isDisabled`，并让 `onSelect` 调用 `replaceFiles`。
 
-`DropZone.Trigger` 支持 `aria-label`（默认 `Select files`）以翻译无障碍名称。Area 将聚焦目标或可见控件的文件粘贴交给同一个 `onDrop`；可编辑子节点保留原生粘贴，禁用时忽略文件粘贴。没有新增图片形态 variant。
+`DropZone.Trigger` 支持 `aria-label`（默认 `Select files`）以翻译无障碍名称；由 `Slots` 渲染的那个用 `labels.select`。Area 将聚焦目标或可见控件的文件粘贴交给同一个 `onDrop`；可编辑子节点保留原生粘贴，禁用时忽略文件粘贴。没有新增图片形态 variant。

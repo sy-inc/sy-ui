@@ -24,7 +24,6 @@ export interface DropZoneFile<TResult = unknown> {
   progress: number;
   result?: TResult;
   error?: unknown;
-  errorMessage?: ReactNode;
 }
 
 export type DropZoneValidationErrorCode = "tooManyFiles" | "invalidFileType" | "fileTooLarge";
@@ -196,6 +195,12 @@ export interface DropZoneTriggerPropsOverrides {
   onSelect?: (files: FileList | null) => void;
 }
 
+/**
+ * What `addFiles` / `replaceFiles` take: files, a drop or paste, or an http(s) link as a string
+ * (e.g. typed into a text input). A link needs `onUploadUrl`; any other text is ignored.
+ */
+export type DropZoneSource = FileList | File[] | DropEvent | string;
+
 const EMPTY_FILES: DropZoneFile<never>[] = [];
 
 export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps<TResult> = {}) => {
@@ -277,7 +282,6 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
     controllersRef.current.set(target.id, controller);
     patch(target.id, {
       error: undefined,
-      errorMessage: undefined,
       progress: 0,
       result: undefined,
       status: "uploading",
@@ -301,8 +305,7 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         controllersRef.current.delete(target.id);
-        const message = error instanceof Error && error.message ? error.message : "Upload failed";
-        const failed = {...target, error, errorMessage: message, status: "failed" as const};
+        const failed = {...target, error, status: "failed" as const};
 
         patch(target.id, failed);
         onUploadError?.(failed, error);
@@ -310,15 +313,18 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
       });
   };
 
-  const receiveFiles = async (source: FileList | File[] | DropEvent, replace = false) => {
+  const receiveFiles = async (source: DropZoneSource, replace = false) => {
     if (isDisabled) return;
     const generation = receiveGenerationRef.current;
-    const incoming = "items" in source ? await flattenDropItems(source.items) : Array.from(source);
-    // Files win: a link is only read from a drop or paste that carries no file.
-    const sourceUrl =
-      incoming.length === 0 && onUploadUrl && "items" in source
-        ? await findDroppedUrl(source.items)
-        : null;
+    let incoming: File[] = [];
+    let sourceUrl: string | null = null;
+
+    if (typeof source === "string") sourceUrl = onUploadUrl ? parseHttpUrl(source) : null;
+    else if ("items" in source) {
+      incoming = await flattenDropItems(source.items);
+      // Files win: a link is only read from a drop or paste that carries no file.
+      if (incoming.length === 0 && onUploadUrl) sourceUrl = await findDroppedUrl(source.items);
+    } else incoming = Array.from(source);
 
     if ((incoming.length === 0 && !sourceUrl) || generation !== receiveGenerationRef.current)
       return;
@@ -369,8 +375,8 @@ export const useDropZoneState = <TResult = unknown>(props: UseDropZoneStateProps
     added.forEach(upload);
   };
 
-  const addFiles = (source: FileList | File[] | DropEvent) => receiveFiles(source);
-  const replaceFiles = (source: FileList | File[] | DropEvent) => {
+  const addFiles = (source: DropZoneSource) => receiveFiles(source);
+  const replaceFiles = (source: DropZoneSource) => {
     receiveGenerationRef.current++;
 
     return receiveFiles(source, true);

@@ -397,6 +397,58 @@ describe("DropZone", () => {
       expect(onUploadUrl).toHaveBeenCalledTimes(2);
     });
 
+    it("supports adding a link as a string through onUploadUrl and ignores other text", async () => {
+      const link = "https://cdn.example.test/a.png";
+      const onUploadUrl = vi.fn(async () => "stored");
+      const probe = stateProbe();
+
+      render(<StateHarness maxFiles={2} onState={probe.onState} onUploadUrl={onUploadUrl} />);
+      await act(async () => probe.state.addFiles("cdn.example.test/a.png"));
+      expect(probe.state.files).toHaveLength(0);
+      await act(async () => probe.state.addFiles(` ${link} `));
+      await waitFor(() =>
+        expect(probe.state.files[0]).toMatchObject({sourceUrl: link, status: "complete"}),
+      );
+      expect(onUploadUrl).toHaveBeenCalledWith(link, expect.anything());
+    });
+
+    it("supports translating the text Slots renders through labels", async () => {
+      const upload = createUploadStub();
+      const Localized = () => {
+        const state = useDropZoneState({maxFiles: 2, onUpload: upload.onUpload});
+
+        return (
+          <DropZone>
+            <DropZone.Area {...state.getAreaProps()} aria-label="上传文件">
+              <DropZone.Slots
+                state={state}
+                labels={{
+                  failed: (error) => (error === "E_QUOTA" ? "空间不足" : "上传失败"),
+                  preview: "预览",
+                  remove: (name) => `移除 ${name}`,
+                  retry: "重试",
+                  select: "选择文件",
+                  uploading: (name) => `正在上传 ${name}`,
+                }}
+              />
+            </DropZone.Area>
+          </DropZone>
+        );
+      };
+
+      render(<Localized />);
+      fireEvent.change(document.querySelector('input[type="file"]')!, {
+        target: {files: [png("a.png")]},
+      });
+      expect(await screen.findByRole("progressbar", {name: "正在上传 a.png"})).toBeInTheDocument();
+      expect(screen.getByRole("button", {name: "选择文件"})).toBeInTheDocument();
+      expect(screen.getByRole("button", {name: "预览"})).toBeInTheDocument();
+      expect(screen.getByRole("button", {name: "移除 a.png"})).toBeInTheDocument();
+      await act(async () => upload.calls[0]!.reject("E_QUOTA"));
+      expect(await screen.findByRole("button", {name: "重试"})).toBeInTheDocument();
+      expect(screen.getByText("空间不足")).toBeInTheDocument();
+    });
+
     it("does not offer retry for restored files and uses their server preview URL", () => {
       const restored: DropZoneFile = {
         id: "restored",

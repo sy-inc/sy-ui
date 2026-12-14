@@ -27,6 +27,7 @@ export const ImageField = Object.assign(ImageFieldRoot, {
   Size: ImageFieldSize,
   Warning: ImageFieldWarning,
 });
+export {useImageField} from "./image-field";
 export {
   ImageFieldRoot,
   ImageFieldFrame,

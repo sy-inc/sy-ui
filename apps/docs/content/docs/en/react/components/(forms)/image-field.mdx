@@ -176,6 +176,31 @@ Restyle Actions with `className`. For a hover overlay, position it over the whol
 </ImageField>
 ```
 
+Your own input or button inside the field hands its content to the field's upload state with `useImageField()`, sharing the uploading, failed, retry and cancel states with drops and pastes. Call it only inside `ImageField`; it returns `{upload, isUploading, isDisabled}`. `upload(source)` takes a FileList, a File array, or one http(s) link as a string, and replaces any transfer in flight. A link needs `onUploadUrl`; text that is not a single http(s) link is ignored, so validate the input yourself. Pasting inside the text input keeps its native behavior.
+
+```tsx
+function LinkInput() {
+  const {isUploading, upload} = useImageField();
+  const [link, setLink] = useState("");
+
+  return (
+    <div className="flex gap-2">
+      <Input aria-label="Image link" disabled={isUploading} value={link} onChange={(e) => setLink(e.target.value)} />
+      <Button isDisabled={isUploading} onPress={() => upload(link)}>Import</Button>
+    </div>
+  );
+}
+
+<ImageField value={value} onChange={setValue} onUpload={uploadImage} onUploadUrl={importImage}>
+  <Label>Banner</Label>
+  <LinkInput />
+  <ImageField.Frame>
+    <ImageField.Actions />
+  </ImageField.Frame>
+  <ImageField.Meta />
+</ImageField>
+```
+
 ## Accessibility and styling
 
 Tab reaches the drag-and-drop target, file picker, and toolbar. Enter/Space open the picker or preview; Escape closes ImagePreview. Paste files on the focused area or its controls; text inputs/contenteditable descendants retain native paste. Disabled areas are inert. Buttons never submit the surrounding form. Removal returns focus to the picker. Metadata and upload progress are announced; the root group references the composed `<Label>` with `aria-labelledby` (or uses `aria-label` without one) and Meta with `aria-describedby`. The drop target and image alt text use the same name.

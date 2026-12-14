@@ -176,6 +176,31 @@ Actions 没有可显示的按钮时自动隐藏，所以空框时也保留在组
 </ImageField>
 ```
 
+字段里自己的输入框或按钮用 `useImageField()` 把内容交进字段的上传状态，与拖入、粘贴共用上传中、失败、重试、取消。它只能在 `ImageField` 内调用，返回 `{upload, isUploading, isDisabled}`；`upload(source)` 接受 FileList、File 数组或一条 http(s) 链接字符串，会替换进行中的传输。链接需要 `onUploadUrl`，不是单独一条 http(s) 链接的文本会被忽略，输入校验由调用方负责。文本框里的粘贴保留原生行为。
+
+```tsx
+function LinkInput() {
+  const {isUploading, upload} = useImageField();
+  const [link, setLink] = useState("");
+
+  return (
+    <div className="flex gap-2">
+      <Input aria-label="图片链接" disabled={isUploading} value={link} onChange={(e) => setLink(e.target.value)} />
+      <Button isDisabled={isUploading} onPress={() => upload(link)}>导入</Button>
+    </div>
+  );
+}
+
+<ImageField value={value} onChange={setValue} onUpload={uploadImage} onUploadUrl={importImage}>
+  <Label>Banner</Label>
+  <LinkInput />
+  <ImageField.Frame>
+    <ImageField.Actions />
+  </ImageField.Frame>
+  <ImageField.Meta />
+</ImageField>
+```
+
 ## 无障碍与样式
 
 Tab 可到拖放目标、选文件按钮与工具条；Enter/Space 打开文件选择或预览，Escape 关闭 ImagePreview。聚焦区域或其操作按钮后可粘贴文件；文本框和 contenteditable 保持原生粘贴行为。禁用区域设为 inert。按钮不提交外围表单；移除后焦点回到选择按钮。元信息和上传进度可被读屏播报，根 group 通过 `aria-labelledby` 关联组合的 `<Label>`（未组合时使用 `aria-label`），通过 `aria-describedby` 关联 Meta；拖放目标和图片 alt 使用同一名称。

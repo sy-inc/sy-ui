@@ -6,7 +6,7 @@ import {useState} from "react";
 import {expectTypeOf} from "vitest";
 
 import {Description, FieldError, Label} from "@/components";
-import {ImageField} from "@/components/image-field";
+import {ImageField, useImageField} from "@/components/image-field";
 
 const png = (name = "image.png") => new File(["image"], name, {type: "image/png"});
 const upload = (file = png()) =>
@@ -669,6 +669,56 @@ describe("ImageField", () => {
       await user.click(await screen.findByRole("button", {name: "Cancel upload"}));
       expect(signal?.aborted).toBe(true);
       expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("supports handing a typed link and picked files to the field state through useImageField", async () => {
+      const onUploadUrl = vi.fn(
+        (_: string, __: DropZoneUploadContext) => new Promise<string>(() => {}),
+      );
+      const {calls, onUpload} = stub();
+      const user = setupUser();
+      const LinkInput = () => {
+        const {isUploading, upload: send} = useImageField();
+        const [text, setText] = useState("");
+
+        return (
+          <>
+            <input
+              aria-label="Image link"
+              disabled={isUploading}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+            <button type="button" onClick={() => send(text)}>
+              Import
+            </button>
+            <button type="button" onClick={() => send([png()])}>
+              Pick
+            </button>
+          </>
+        );
+      };
+
+      render(
+        <Controlled {...props} onUpload={onUpload} onUploadUrl={onUploadUrl}>
+          <LinkInput />
+          <ImageField.Frame>
+            <ImageField.Actions />
+          </ImageField.Frame>
+          <ImageField.Meta />
+        </Controlled>,
+      );
+      await user.type(screen.getByRole("textbox", {name: "Image link"}), link);
+      await user.click(screen.getByRole("button", {name: "Import"}));
+      await waitFor(() => expect(onUploadUrl).toHaveBeenCalledWith(link, expect.anything()));
+      expect(screen.getByRole("textbox", {name: "Image link"})).toBeDisabled();
+
+      await user.click(screen.getByRole("button", {name: "Cancel upload"}));
+      await user.click(screen.getByRole("button", {name: "Pick"}));
+      await waitFor(() => expect(onUpload).toHaveBeenCalledTimes(1));
+      await act(async () => calls[0]!.reject(new Error("failed")));
+      expect(screen.getByRole("alert")).toHaveTextContent("Upload failed");
+      expect(screen.getByRole("button", {name: "Retry upload"})).toBeInTheDocument();
     });
 
     it("leaves pasted text alone without onUploadUrl or when it is not a single link", () => {

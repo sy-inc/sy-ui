@@ -528,7 +528,22 @@ const prefersReducedMotion = () =>
  * removal for one transition. `state.remove`/`clear()` called directly (bypassing this UI) still
  * remove immediately, with no exit transition — this only covers the rendered button.
  * --------------------------------------------------------------------------------------------- */
+const defaultSlotsLabels = {
+  /** A failed row's message, from what `onUpload` / `onUploadUrl` rejected with. */
+  failed: (error: unknown): ReactNode =>
+    error instanceof Error && error.message ? error.message : "Upload failed",
+  preview: "Toggle preview",
+  remove: (name: string) => `Remove ${name}`,
+  retry: "Retry",
+  select: "Select files",
+  uploading: (name: string) => `Uploading ${name}`,
+};
+
+export type DropZoneSlotsLabels = typeof defaultSlotsLabels;
+
 export interface DropZoneSlotsProps<TResult = unknown> extends ComponentPropsWithRef<"div"> {
+  /** Translates the text `Slots` renders itself. */
+  labels?: Partial<DropZoneSlotsLabels>;
   state: Pick<
     UseDropZoneStateResult<TResult>,
     | "files"
@@ -542,8 +557,14 @@ export interface DropZoneSlotsProps<TResult = unknown> extends ComponentPropsWit
   >;
 }
 
-const DropZoneSlots = <TResult,>({className, state, ...props}: DropZoneSlotsProps<TResult>) => {
+const DropZoneSlots = <TResult,>({
+  className,
+  labels: labelOverrides,
+  state,
+  ...props
+}: DropZoneSlotsProps<TResult>) => {
   const {slots} = use(DropZoneContext);
+  const labels = {...defaultSlotsLabels, ...labelOverrides};
   const containerRef = useRef<HTMLDivElement>(null);
   const prevFileIdsRef = useRef(state.files.map((item) => item.id));
   const [leavingIds, setLeavingIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -632,12 +653,12 @@ const DropZoneSlots = <TResult,>({className, state, ...props}: DropZoneSlotsProp
                   <DropZoneFileName>{item.name}</DropZoneFileName>
                   <DropZoneFileMeta>
                     {item.status === "failed"
-                      ? item.errorMessage
+                      ? labels.failed(item.error)
                       : !item.sourceUrl && formatFileSize(item.size)}
                   </DropZoneFileMeta>
                   {item.status === "uploading" && (
                     <DropZoneFileProgress
-                      aria-label={`Uploading ${item.name}`}
+                      aria-label={labels.uploading(item.name)}
                       isIndeterminate={!item.progress}
                       value={item.progress * 100}
                     />
@@ -647,11 +668,18 @@ const DropZoneSlots = <TResult,>({className, state, ...props}: DropZoneSlotsProp
                   <DropZoneFileRetryTrigger
                     isDisabled={state.isDisabled}
                     onPress={() => state.retry(item.id)}
+                  >
+                    {labels.retry}
+                  </DropZoneFileRetryTrigger>
+                )}
+                {!!canPreview && (
+                  <DropZonePreviewTrigger
+                    aria-label={labels.preview}
+                    isDisabled={state.isDisabled}
                   />
                 )}
-                {!!canPreview && <DropZonePreviewTrigger isDisabled={state.isDisabled} />}
                 <DropZoneFileRemoveTrigger
-                  aria-label={`Remove ${item.name}`}
+                  aria-label={labels.remove(item.name)}
                   isDisabled={state.isDisabled}
                   onPress={() => startRemove(item.id)}
                 />
@@ -668,7 +696,7 @@ const DropZoneSlots = <TResult,>({className, state, ...props}: DropZoneSlotsProp
       })}
       {!state.isFull && (
         <DropZoneSlot isEmpty isInvalid={!!state.validationError}>
-          <DropZoneTrigger {...state.getTriggerProps()} />
+          <DropZoneTrigger {...state.getTriggerProps()} aria-label={labels.select} />
         </DropZoneSlot>
       )}
     </div>

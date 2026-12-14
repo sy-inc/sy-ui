@@ -108,6 +108,8 @@ type ImageFieldContextValue = Pick<
   slots: ReturnType<typeof imageFieldVariants>;
   src: string;
   state: UseDropZoneStateResult<string>;
+  /** Hands files or one http(s) link to the field, replacing any transfer in flight. */
+  upload: (source: FileList | File[] | string) => void;
   uploading: boolean;
   /** Ratio or resolution warning; `null` while the image fits. */
   warning: ReactNode;
@@ -119,6 +121,22 @@ const useImageFieldContext = () => {
   if (!context) throw new Error("ImageField parts must be inside ImageField.Root");
 
   return context;
+};
+
+/**
+ * Inside `ImageField`: hands files or an http(s) link (e.g. from a text input or a custom button)
+ * to the field's own uploading / failed / retry / cancel states, replacing any transfer in flight.
+ * A link needs `onUploadUrl`; text that is not a single http(s) link is ignored.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export const useImageField = () => {
+  const c = useImageFieldContext();
+
+  return {
+    isDisabled: !!c.isDisabled,
+    isUploading: c.uploading,
+    upload: c.upload,
+  };
 };
 
 export function ImageFieldRoot({
@@ -247,6 +265,9 @@ export function ImageFieldRoot({
     slots,
     src,
     state,
+    upload: (source: FileList | File[] | string) => {
+      void state.replaceFiles(source);
+    },
     uploading,
     value,
     warning,
@@ -360,9 +381,7 @@ export function ImageFieldFrame({children, className, ...props}: ImageFieldFrame
           aria-label={labels.upload}
           className={slots.emptyTrigger()}
           isDisabled={c.isDisabled}
-          onSelect={(files) => {
-            if (files) void state.replaceFiles(files);
-          }}
+          onSelect={(files) => files && c.upload(files)}
         >
           <UploadCloudIcon aria-hidden="true" />
         </DropZone.Trigger>
@@ -503,9 +522,7 @@ export function ImageFieldReplaceTrigger({
         size,
         variant,
       })}
-      onSelect={(files) => {
-        if (files) void c.state.replaceFiles(files);
-      }}
+      onSelect={(files) => files && c.upload(files)}
     >
       {children ?? <UploadCloudIcon />}
     </DropZone.Trigger>

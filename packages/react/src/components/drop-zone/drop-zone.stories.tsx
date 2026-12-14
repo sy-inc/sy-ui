@@ -369,7 +369,7 @@ export const SlotStates: Story = {
       <SlotState label="Failed, with retry">
         <FileSlot
           file={{
-            errorMessage: "Upload failed",
+            error: new Error("Upload failed"),
             file: failedFile,
             id: "state-failed",
             name: failedFile.name,
