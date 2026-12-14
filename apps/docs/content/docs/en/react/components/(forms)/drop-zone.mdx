@@ -153,7 +153,7 @@ Keep `ClearTrigger` outside `Area` and connect it to `state.clear`. Every card i
 
 ### Standalone file picker
 
-When you only need a file picker without a drop area, import React Aria's `FileTrigger` straight from `@sy-inc/react` and wrap any `Button`.
+When you only need a file picker without a drop area, import `FileTrigger` straight from `@sy-inc/react` and wrap any `Button`; it also works inside a `TextField` without taking over the field's input props.
 
 ```tsx
 import {Button, FileTrigger} from '@sy-inc/react';

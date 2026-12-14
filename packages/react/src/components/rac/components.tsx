@@ -2,7 +2,6 @@
 
 export {
   Collection,
-  FileTrigger,
   ListBoxLoadMoreItem,
   RouterProvider,
   I18nProvider,
@@ -12,3 +11,4 @@ export {
   DisclosureStateContext,
   TableStateContext,
 } from "react-aria-components";
+export {FileTrigger} from "./file-trigger";

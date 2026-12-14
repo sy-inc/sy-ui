@@ -6,7 +6,7 @@ import type {DOMRenderProps} from "../../utils/dom";
 import type {DropZoneVariants} from "@sy-inc/styles";
 import type {ComponentProps, ComponentPropsWithRef, ReactNode} from "react";
 
-import {mergeRefs} from "@react-aria/utils";
+import {mergeRefs, useEffectEvent} from "@react-aria/utils";
 import {dropZoneVariants} from "@sy-inc/styles";
 import React, {createContext, use, useEffect, useLayoutEffect, useRef, useState} from "react";
 import {VisuallyHidden} from "react-aria";
@@ -17,7 +17,6 @@ import {
   DisclosureStateContext,
 } from "react-aria-components/Disclosure";
 import {DropZone as DropZonePrimitive} from "react-aria-components/DropZone";
-import {FileTrigger} from "react-aria-components/FileTrigger";
 
 import {dataAttr} from "../../utils/assertion";
 import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
@@ -26,6 +25,7 @@ import {Button} from "../button";
 import {CloseButton} from "../close-button";
 import {EyeIcon, FileShapeIcon, UploadCloudIcon} from "../icons";
 import {ProgressBarFill, ProgressBarRoot, ProgressBarTrack} from "../progress-bar/progress-bar";
+import {FileTrigger} from "../rac/file-trigger";
 
 import {
   formatFileSize,
@@ -97,11 +97,8 @@ const DropZoneArea = ({
 }: DropZoneAreaProps) => {
   const {slots} = use(DropZoneContext);
   const areaRef = useRef<HTMLDivElement>(null);
-  const onDropRef = useRef(onDrop);
-
-  useLayoutEffect(() => {
-    onDropRef.current = onDrop;
-  }, [onDrop]);
+  const handleDrop = useEffectEvent(onDrop);
+  const hasOnDrop = !!onDrop;
 
   useEffect(() => {
     const area = areaRef.current;
@@ -126,10 +123,10 @@ const DropZoneArea = ({
           ? parseHttpUrl(event.clipboardData?.getData("text/plain") ?? "")
           : null;
 
-      if ((!files.length && !url) || !onDropRef.current) return;
+      if ((!files.length && !url) || !hasOnDrop) return;
       event.preventDefault();
       event.stopPropagation();
-      onDropRef.current({
+      handleDrop({
         dropOperation: "copy",
         items: url
           ? [{getText: async () => url, kind: "text", types: new Set(["text/plain"])}]
@@ -165,7 +162,7 @@ const DropZoneArea = ({
       source.removeEventListener("paste", paste as EventListener);
       dragEvents.forEach((type) => area.removeEventListener(type, refuse));
     };
-  }, [acceptsLinks, allowsHoverPaste, inert, isDisabled]);
+  }, [acceptsLinks, allowsHoverPaste, hasOnDrop, inert, isDisabled]);
 
   return (
     <DropZonePrimitive
@@ -475,7 +472,7 @@ const DropZonePreviewPanel = ({
  * card-to-square exit width via `data-leaving`). `isLeaving` only toggles that attribute and makes
  * the row `inert` — `Slots` below owns the timing.
  * --------------------------------------------------------------------------------------------- */
-export interface DropZoneSlotProps extends ComponentPropsWithRef<"div"> {
+interface DropZoneSlotProps extends ComponentPropsWithRef<"div"> {
   isEmpty: boolean;
   isInvalid?: boolean;
   isLeaving?: boolean;
@@ -702,7 +699,6 @@ export {
   DropZoneTrigger,
   DropZoneClearTrigger,
   DropZoneSlots,
-  DropZoneSlot,
   DropZoneFileItem,
   DropZoneFileHeader,
   DropZoneFileFormatIcon,

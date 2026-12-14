@@ -151,7 +151,7 @@ const state = useDropZoneState({
 
 ### 独立文件选择
 
-只需要文件选择、不需要拖放区域时，直接从 `@sy-inc/react` 导入 React Aria 的 `FileTrigger`，包住任意 `Button` 即可。
+只需要文件选择、不需要拖放区域时，直接从 `@sy-inc/react` 导入 `FileTrigger`，包住任意 `Button` 即可；放在 `TextField` 里也不会接管输入框的属性。
 
 ```tsx
 import {Button, FileTrigger} from '@sy-inc/react';

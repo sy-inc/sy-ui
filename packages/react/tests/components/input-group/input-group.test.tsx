@@ -3,8 +3,10 @@ import type {ComponentProps} from "react";
 import {render, screen, setupUser} from "@sy-inc/testing/helpers";
 import {createRef} from "react";
 
+import {Button} from "@/components/button";
 import {InputGroup} from "@/components/input-group";
 import {Label} from "@/components/label";
+import {FileTrigger} from "@/components/rac";
 import {TextField} from "@/components/textfield";
 
 describe("InputGroup", () => {
@@ -128,6 +130,33 @@ describe("InputGroup", () => {
 
     expect(document.querySelector('[data-slot="input-group-textarea"]')).not.toBeNull();
     expect(screen.getByRole("textbox", {name: "Notes"})).toBeInTheDocument();
+  });
+
+  it("supports a FileTrigger in the suffix without leaking TextField input props", async () => {
+    const onChange = vi.fn();
+    const onSelect = vi.fn();
+    const {container} = render(
+      <TextField value="https://example.com/a.png" onChange={onChange}>
+        <Label>Image</Label>
+        <InputGroup>
+          <InputGroup.Input />
+          <InputGroup.Suffix>
+            <FileTrigger onSelect={onSelect}>
+              <Button>Upload</Button>
+            </FileTrigger>
+          </InputGroup.Suffix>
+        </InputGroup>
+      </TextField>,
+    );
+    const textbox = screen.getByRole("textbox", {name: "Image"});
+    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+    expect(textbox).toHaveValue("https://example.com/a.png");
+    expect(fileInput).not.toHaveAttribute("id", textbox.id);
+
+    await user.upload(fileInput, new File(["x"], "a.png", {type: "image/png"}));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   describe("password toggle", () => {
