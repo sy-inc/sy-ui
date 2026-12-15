@@ -128,4 +128,34 @@ describe("Toast (browser)", () => {
     // A description keeps the icon on the first line, not centered on the whole block.
     expect(Math.abs(dangerTitle.top - dangerIndicator.top)).toBeLessThan(1);
   });
+
+  // Regression: break-word keeps the min-content width, so an unbroken string widened
+  // the title and description past the toast instead of wrapping.
+  it.each([375, 1280])("wraps an unbroken title and description at %ipx", async (width) => {
+    await page.viewport(width, 800);
+
+    const fileName = `${"a1b2c3d4e5f6".repeat(12)}.png`;
+    const queue = new ToastQueue();
+
+    await render(
+      <>
+        <Button onPress={() => queue.add({description: fileName, title: fileName}, {timeout: 0})}>
+          Show toast
+        </Button>
+        <Toast.Provider queue={queue} />
+      </>,
+    );
+
+    await page.getByRole("button", {name: "Show toast"}).click();
+    await expect.element(page.getByRole("alertdialog")).toBeInTheDocument();
+
+    const toast = page.getByRole("alertdialog").element();
+    const content = toast.querySelector('[data-slot="toast-content"]')!.getBoundingClientRect();
+
+    for (const slot of ["toast-title", "toast-description"]) {
+      const text = toast.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect();
+
+      expect(text.right).toBeLessThanOrEqual(content.right + 1);
+    }
+  });
 });
