@@ -2,6 +2,7 @@
 
 import type {UseOverlayStateReturn} from "../../hooks";
 import type {DOMRenderProps} from "../../utils/dom";
+import type {ButtonRootProps} from "../button";
 import type {TooltipContentProps} from "../tooltip";
 import type {SidebarVariants} from "@sy-inc/styles";
 import type {CSSProperties, ReactNode} from "react";
@@ -694,12 +695,13 @@ const SidebarMenuSkeleton = ({className, showIcon = false, ...props}: SidebarMen
 /* -------------------------------------------------------------------------------------------------
  * Sidebar Trigger
  * -----------------------------------------------------------------------------------------------*/
-interface SidebarTriggerProps extends ButtonProps {}
+interface SidebarTriggerProps extends Omit<ButtonRootProps, "variant"> {}
 
 const SidebarTrigger = ({
   "aria-label": ariaLabel = "Toggle sidebar",
   children,
   className,
+  isIconOnly = true,
   onPress,
   ...props
 }: SidebarTriggerProps) => {
@@ -713,7 +715,7 @@ const SidebarTrigger = ({
       aria-label={ariaLabel}
       className={composeTwRenderProps(className, slotClass("trigger"))}
       data-slot="sidebar-trigger"
-      isIconOnly={children == null}
+      isIconOnly={isIconOnly}
       variant="ghost"
       onPress={(event) => {
         toggle();

@@ -330,6 +330,27 @@ describe("Sidebar", () => {
     expect(document.cookie).toContain("sidebar_state=false");
   });
 
+  it("renders the trigger as an icon-only button unless isIconOnly is false", () => {
+    render(
+      <Sidebar>
+        <Sidebar.Trigger aria-label="Default" />
+        <Sidebar.Trigger aria-label="Custom icon" size="sm">
+          <svg aria-hidden="true" />
+        </Sidebar.Trigger>
+        <Sidebar.Trigger aria-label="Text" isIconOnly={false}>
+          Menu
+        </Sidebar.Trigger>
+      </Sidebar>,
+    );
+
+    expect(screen.getByRole("button", {name: "Default"})).toHaveClass("button--icon-only");
+    expect(screen.getByRole("button", {name: "Custom icon"})).toHaveClass(
+      "button--icon-only",
+      "button--sm",
+    );
+    expect(screen.getByRole("button", {name: "Text"})).not.toHaveClass("button--icon-only");
+  });
+
   it("hides marked menu items while collapsed", async () => {
     const user = setupUser();
 
