@@ -85,6 +85,27 @@ describe("CellSwitch", () => {
     expect(screen.getByText("Exported in plain text.")).toHaveAttribute("data-slot", "description");
   });
 
+  it("exposes the description separately from the switch name", () => {
+    render(<CellSwitch description="Exported in plain text.">Animations</CellSwitch>);
+
+    expect(
+      screen.getByRole("switch", {description: "Exported in plain text.", name: "Animations"}),
+    ).toBeInTheDocument();
+  });
+
+  it("supports consumer-provided accessible names", () => {
+    render(
+      <>
+        <CellSwitch aria-label="Custom name">Animations</CellSwitch>
+        <span id="external">External name</span>
+        <CellSwitch aria-labelledby="external">Sounds</CellSwitch>
+      </>,
+    );
+
+    expect(screen.getByRole("switch", {name: "Custom name"})).toBeInTheDocument();
+    expect(screen.getByRole("switch", {name: "External name"})).toBeInTheDocument();
+  });
+
   it("exposes variant and feature content hooks", () => {
     render(
       <CellSwitch badge="New" description="Keep your pages within reach." variant="feature">

@@ -230,8 +230,13 @@
 .switch--cell {
   @apply w-full;
 
-  /* Reset the stacked field layout inherited from `.switch` */
-  gap: 0;
+  /*
+   * The control sits at the row end, so help text aligns with the row's own padding.
+   * `.switch` is repeated to match the specificity of the size-specific indents above.
+   */
+  &.switch > :is([data-slot="description"], [data-slot="field-error"]) {
+    @apply px-3;
+  }
 }
 
 /* The clickable row behaves like a form field surface */

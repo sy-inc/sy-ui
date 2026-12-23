@@ -1,6 +1,9 @@
 import {render} from "@sy-inc/testing/browser";
 import {page, userEvent} from "vitest/browser";
 
+import {Description} from "@/components/description";
+import {FieldError} from "@/components/field-error";
+import {Label} from "@/components/label";
 import {Switch} from "@/components/switch";
 
 import "../../../../styles/dist/sy-inc.min.css";
@@ -78,5 +81,37 @@ describe("Switch (browser)", () => {
     for (const animation of animations) animation.finish();
     await userEvent.click(page.getByText("Notifications"));
     await expect.poll(() => geometry().left).toBeCloseTo(initial.margin, 1);
+  });
+
+  // `lg` covers the size-specific indents, which outrank the base one.
+  it.each([
+    {size: "md", variant: "cell"},
+    {size: "lg", variant: "cell-secondary"},
+  ] as const)("supports help text aligned with the $size $variant label", async (props) => {
+    await render(
+      <Switch isInvalid {...props}>
+        <Switch.Content data-testid="row">
+          <Label>Import images</Label>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+        </Switch.Content>
+        <Description>Keeps the current images</Description>
+        <FieldError>Images are required</FieldError>
+      </Switch>,
+    );
+    const textLeft = (text: string) => {
+      const range = document.createRange();
+
+      range.selectNodeContents(page.getByText(text).element());
+
+      return range.getBoundingClientRect().left;
+    };
+    const row = page.getByTestId("row").element().getBoundingClientRect();
+    const description = page.getByText("Keeps the current images").element();
+
+    expect(textLeft("Keeps the current images")).toBeCloseTo(textLeft("Import images"), 1);
+    expect(textLeft("Images are required")).toBeCloseTo(textLeft("Import images"), 1);
+    expect(description.getBoundingClientRect().top).toBeGreaterThan(row.bottom);
   });
 });
