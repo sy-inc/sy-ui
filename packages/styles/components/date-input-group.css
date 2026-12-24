@@ -23,8 +23,8 @@
     }
   }
 
-  /* Focus within state */
-  &[data-focus-within="true"]:not(
+  /* Focus within state - skipped while invalid, whose red it would otherwise outrank */
+  &[data-focus-within="true"]:not([data-invalid="true"]):not(
       :has(
         [data-slot="date-picker-trigger"]:focus,
         [data-slot="date-picker-trigger"][data-focused="true"],
@@ -32,7 +32,7 @@
         [data-slot="date-range-picker-trigger"][data-focused="true"]
       )
     ),
-  &:focus-within:not(
+  &:focus-within:not([data-invalid="true"]):not(
       :has(
         [data-slot="date-picker-trigger"]:focus,
         [data-slot="date-picker-trigger"][data-focused="true"],
@@ -47,7 +47,6 @@
   &[data-invalid="true"] {
     @apply status-invalid-field;
     background-color: var(--field-focus);
-    border-color: var(--color-field-border-invalid);
   }
 
   /* Disabled state */
@@ -163,7 +162,6 @@
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    border-color: var(--color-field-border-invalid);
     background-color: var(--fill);
   }
 

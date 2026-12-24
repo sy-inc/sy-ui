@@ -34,7 +34,6 @@
 /* Invalid is owned by the root so the trigger needs no state of its own. */
 .cell-color-picker[data-invalid="true"] .cell-color-picker__trigger {
   @apply status-invalid-field;
-  border-color: var(--color-field-border-invalid);
 }
 
 /* Same for disabled: the root marks it, every part reads it from one place. */

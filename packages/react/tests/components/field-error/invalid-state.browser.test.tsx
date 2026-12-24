@@ -2,6 +2,7 @@ import type {ReactNode} from "react";
 
 import {parseDate} from "@internationalized/date";
 import {render} from "@sy-inc/testing/browser";
+import {userEvent} from "vitest/browser";
 
 import {
   Autocomplete,
@@ -20,6 +21,7 @@ import {
   DateRangePicker,
   FieldError,
   Input,
+  InputGroup,
   InputOTP,
   Label,
   ListBox,
@@ -32,6 +34,7 @@ import {
   SearchField,
   Select,
   Switch,
+  TextArea,
   TextField,
   TimeField,
 } from "@/components";
@@ -253,6 +256,17 @@ const fixtures: Record<string, Fixture> = {
       </ImageField>
     ),
   },
+  InputGroup: {
+    render: (i) => (
+      <TextField isInvalid={i}>
+        <Label>L</Label>
+        <InputGroup>
+          <InputGroup.Input />
+        </InputGroup>
+        <FieldError>{ERR}</FieldError>
+      </TextField>
+    ),
+  },
   InputOTP: {
     render: (i) => (
       <>
@@ -389,6 +403,15 @@ const fixtures: Record<string, Fixture> = {
       </Switch>
     ),
   },
+  TextArea: {
+    render: (i) => (
+      <TextField isInvalid={i}>
+        <Label>L</Label>
+        <TextArea />
+        <FieldError>{ERR}</FieldError>
+      </TextField>
+    ),
+  },
   TextField: {
     render: (i) => (
       <TextField isInvalid={i}>
@@ -409,6 +432,21 @@ const fixtures: Record<string, Fixture> = {
       </TimeField>
     ),
   },
+};
+
+/** Controls drawn as a bordered field box, by the element that owns the border. */
+const fieldBoxes: Record<string, string> = {
+  Autocomplete: ".autocomplete__trigger",
+  CellColorPicker: ".cell-color-picker__trigger",
+  ColorField: ".color-input-group",
+  DateField: ".date-input-group",
+  InputGroup: ".input-group",
+  InputOTP: ".input-otp__slot",
+  NumberField: ".number-field__group",
+  SearchField: ".search-field__group",
+  Select: ".select__trigger",
+  TextArea: ".textarea",
+  TextField: ".input",
 };
 
 const COLOR_PROPS = [
@@ -495,6 +533,42 @@ describe("Form controls invalid state (browser)", () => {
       );
 
       expect(linked, "FieldError is linked through aria-describedby").toBe(true);
+    });
+  }
+
+  for (const [name, selector] of Object.entries(fieldBoxes)) {
+    it(`${name} keeps its field border and outline red at rest, hovered and focused`, async () => {
+      const root = document.documentElement;
+
+      // Field borders are off by default; turn them on the way a theme would.
+      root.style.setProperty("--field-border-width", "1px");
+      root.style.setProperty("--field-border", "rgb(200, 200, 200)");
+      onTestFinished(() => root.removeAttribute("style"));
+
+      await render(fixtures[name]!.render(true));
+
+      const box = document.querySelector(selector)!;
+      const colors = () => {
+        const {borderTopColor, borderTopWidth, outlineColor, outlineStyle} = getComputedStyle(box);
+
+        return {borderTopColor, borderTopWidth, outlineColor, outlineStyle};
+      };
+      const red = {
+        borderTopColor: danger[0],
+        borderTopWidth: "1px",
+        outlineColor: danger[0],
+        outlineStyle: "solid",
+      };
+
+      expect.soft(colors(), "at rest").toEqual(red);
+
+      // `force`: the OTP input is a transparent overlay on top of its slots.
+      await userEvent.hover(box, {force: true});
+      expect.soft(colors(), "hovered").toEqual(red);
+
+      await userEvent.tab();
+      expect(document.activeElement, "focus moved into the control").not.toBe(document.body);
+      expect.soft(colors(), "focused").toEqual(red);
     });
   }
 });

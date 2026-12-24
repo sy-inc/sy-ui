@@ -13,7 +13,9 @@
 
 @utility invalid-field-ring {
   /* Unfocused: show 1px outline */
-  @apply outline-1 outline-danger outline-solid;
+  @apply border-field-border-invalid outline-1 outline-danger outline-solid;
+  /* Hover rules outrank the invalid ones, so the border they paint has to be red as well */
+  --field-border-hover: var(--field-border-invalid, var(--danger));
   --tw-ring-offset-width: 3px;
 
   &:focus,

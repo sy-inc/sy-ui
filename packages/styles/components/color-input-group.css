@@ -46,7 +46,6 @@
   &[data-invalid="true"] {
     @apply status-invalid-field;
     --field-fill: var(--field-fill-focus);
-    border-color: var(--color-field-border-invalid);
   }
 
   /* Disabled state */
