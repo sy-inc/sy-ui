@@ -16,7 +16,14 @@
     },
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", ".source/**", "dist/**", "storybook-static/**"]
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "!.next/dev/**",
+        ".source/**",
+        "dist/**",
+        "storybook-static/**"
+      ]
     },
     "start": {
       "dependsOn": ["^build"],

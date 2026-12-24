@@ -85,6 +85,8 @@
   &[data-focused="true"],
   &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
+    /* `.textarea:focus` outranks the base reset above, so its outline is cleared again here. */
+    @apply outline-none;
     /* `shadow-none` only clears --tw-shadow; the field focus ring lives in --tw-ring-shadow. */
     box-shadow: none;
   }

@@ -9,11 +9,16 @@ import "../../../../styles/dist/sy-inc.min.css";
 
 import {SlashCommandsFixture} from "./fixtures";
 
-const BrowserComposer = () => {
+const BrowserComposer = ({variant}: {variant?: "primary" | "secondary"}) => {
   const [value, setValue] = React.useState("");
 
   return (
-    <PromptInput value={value} onSubmit={() => setValue("")} onValueChange={setValue}>
+    <PromptInput
+      value={value}
+      variant={variant}
+      onSubmit={() => setValue("")}
+      onValueChange={setValue}
+    >
       <PromptInput.Shell>
         <PromptInput.Content>
           <PromptInput.TextArea aria-label="Message input" />
@@ -81,18 +86,23 @@ describe("PromptInput (browser)", () => {
     await expect.element(page.getByRole("button", {name: "Attach file"})).toHaveFocus();
   });
 
-  it("keeps the focus treatment on the shell instead of ringing the text area", async () => {
-    await render(<BrowserComposer />);
-    const textarea = page.getByRole("textbox", {name: "Message input"});
-    const shell = document.querySelector('[data-slot="prompt-input-shell"]')!;
-    const idleShellShadow = getComputedStyle(shell).boxShadow;
+  it.each(["primary", "secondary"] as const)(
+    "keeps the focus treatment on the %s shell instead of ringing the text area",
+    async (variant) => {
+      await render(<BrowserComposer variant={variant} />);
+      const textarea = page.getByRole("textbox", {name: "Message input"});
+      const shell = document.querySelector('[data-slot="prompt-input-shell"]')!;
 
-    await textarea.click();
-    await expect.element(textarea).toHaveFocus();
+      expect(getComputedStyle(shell).outlineStyle).toBe("none");
 
-    expect(getComputedStyle(textarea.element()).boxShadow).toBe("none");
-    expect(getComputedStyle(shell).boxShadow).not.toBe(idleShellShadow);
-  });
+      await textarea.click();
+      await expect.element(textarea).toHaveFocus();
+
+      expect(getComputedStyle(textarea.element()).boxShadow).toBe("none");
+      expect(getComputedStyle(textarea.element()).outlineStyle).toBe("none");
+      expect(getComputedStyle(shell).outlineStyle).toBe("solid");
+    },
+  );
 
   it.each(["inline", "compact"] as const)(
     "renders a TextField-wrapped text area across the %s row",
