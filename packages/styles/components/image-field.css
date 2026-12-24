@@ -176,9 +176,9 @@
   /* Composed parts (Warning, Size, Description, FieldError) stack one per line. */
   @apply flex flex-col gap-0.5 text-xs text-muted;
   overflow-wrap: anywhere;
-  /* Stays mounted as the live region; cancels the area gap while it has nothing to say. */
+  /* Stays mounted as the live region; out of flow, so it adds no wrapped line (and gap) while empty. */
   &:empty {
-    @apply -mt-2;
+    @apply absolute;
   }
   &[data-warning="true"] {
     @apply text-warning;

@@ -517,6 +517,24 @@ describe("ImageField (browser)", () => {
     expect(meta.top).toBeGreaterThanOrEqual(box.bottom);
   });
 
+  it("takes no space below the frame while Meta has nothing to say", async () => {
+    await render(
+      <ImageField
+        aria-label="Logo"
+        value=""
+        onChange={() => {}}
+        onUpload={async () => "/logo.svg"}
+      />,
+    );
+    const meta = document.querySelector('[data-slot="image-field-meta"]')!;
+    const field = document.querySelector('[data-slot="image-field"]')!;
+
+    expect(meta).toBeEmptyDOMElement();
+    // Still rendered, so the live region announces its first message.
+    expect(getComputedStyle(meta).display).not.toBe("none");
+    expect(field.getBoundingClientRect().height).toBe(frame().getBoundingClientRect().height);
+  });
+
   it("renders Actions composed beside the frame as plain buttons next to it", async () => {
     await render(
       <div style={{width: 560}}>
