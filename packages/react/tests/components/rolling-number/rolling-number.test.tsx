@@ -180,6 +180,36 @@ describe("RollingNumber", () => {
       expect(root().querySelector(".dot")).toHaveTextContent(".");
     });
 
+    it("supports drawing digits with a render function, by digit and not by locale numeral", () => {
+      const drawn = (element: Element) =>
+        [...element.querySelectorAll("img")].map((image) => image.getAttribute("src"));
+      const number = (value: number) => (
+        <I18nProvider locale="ar-EG">
+          <RollingNumber value={value}>
+            {() => (
+              <RollingNumber.Digit>
+                {(digit) => <img alt="" src={`/${digit}.png`} />}
+              </RollingNumber.Digit>
+            )}
+          </RollingNumber>
+        </I18nProvider>
+      );
+      const view = render(number(28));
+
+      // One image sizes the digit, the other sits on the wheel.
+      expect(digits().map(drawn)).toEqual([
+        ["/2.png", "/2.png"],
+        ["/8.png", "/8.png"],
+      ]);
+      view.rerender(number(20));
+      expect(digits().map((digit) => drawn(wheelOf(digit)))).toEqual([
+        ["/2.png"],
+        ["/8.png", "/7.png", "/6.png", "/5.png", "/4.png", "/3.png", "/2.png", "/1.png", "/0.png"],
+      ]);
+      expect(root()).toHaveTextContent(/^٢٠$/);
+      expect(root().querySelector("[data-glyph]")).toBeNull();
+    });
+
     it("throws when a part is rendered outside the root", () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       expect(() => render(<RollingNumber.Digit />)).toThrow(/inside RollingNumber.Root/);

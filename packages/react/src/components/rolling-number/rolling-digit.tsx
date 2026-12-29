@@ -1,6 +1,6 @@
 "use client";
 
-import type {CSSProperties, ComponentPropsWithRef, TransitionEvent} from "react";
+import type {CSSProperties, ComponentPropsWithRef, ReactNode, TransitionEvent} from "react";
 
 import {useState} from "react";
 
@@ -22,7 +22,8 @@ const glyphsBetween = (start: number, end: number) =>
   });
 
 interface RollingDigitProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
-  /** Index in `numerals` of the glyph to show. */
+  children?: (digit: number) => ReactNode;
+  /** 0 to 9. */
   digit: number;
   numerals?: readonly string[];
   /** Position among the digits that appear together; staggers the first roll. */
@@ -34,6 +35,7 @@ interface RollingDigitProps extends Omit<ComponentPropsWithRef<"span">, "childre
 }
 
 function RollingDigit({
+  children,
   digit,
   numerals = NUMERALS,
   order = 0,
@@ -85,7 +87,9 @@ function RollingDigit({
 
   return (
     <span aria-hidden="true" {...props}>
-      <span className="rolling-number__character">{numerals[digit]}</span>
+      <span className="rolling-number__character">
+        {children ? children(digit) : numerals[digit]}
+      </span>
       <span
         key={wheel.key}
         className="rolling-number__wheel"
@@ -102,9 +106,11 @@ function RollingDigit({
           <span
             key={glyph.slot}
             className="rolling-number__glyph"
-            data-glyph={numerals[glyph.digit]}
+            data-glyph={children ? undefined : numerals[glyph.digit]}
             style={{"--rolling-number-slot": glyph.slot} as CSSProperties}
-          />
+          >
+            {children?.(glyph.digit)}
+          </span>
         ))}
       </span>
     </span>

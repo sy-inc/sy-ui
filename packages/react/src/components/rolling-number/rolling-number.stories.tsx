@@ -119,6 +119,33 @@ export const CustomParts: Story = {
   ),
 };
 
+/** `RollingNumber.Digit` takes a function that draws each digit. */
+export const CustomDigits: Story = {
+  args: {value: 28},
+  render: (args) => (
+    <span className="text-6xl font-black">
+      <RollingNumber {...args}>
+        {(part) =>
+          part.type === "digit" ? (
+            <RollingNumber.Digit>
+              {(digit) => (
+                <svg className="h-[1em] w-[0.8em]" viewBox="0 0 80 100">
+                  <rect fill={`hsl(${digit * 36} 65% 38%)`} height="100" rx="18" width="72" x="4" />
+                  <text className="fill-white text-[70px]" textAnchor="middle" x="40" y="75">
+                    {digit}
+                  </text>
+                </svg>
+              )}
+            </RollingNumber.Digit>
+          ) : (
+            <RollingNumber.Symbol />
+          )
+        }
+      </RollingNumber>
+    </span>
+  ),
+};
+
 /** Pace and direction are CSS variables, set here or on any ancestor. */
 export const Motion: Story = {
   args: {value: 777, variant: "boxed"},

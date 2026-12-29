@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="100" viewBox="0 0 800 100" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="70" font-weight="900" text-anchor="middle">
+  <rect x="4" y="4" width="72" height="92" rx="18" fill="#dc2626" />
+  <text x="40" y="75">0</text>
+  <rect x="84" y="4" width="72" height="92" rx="18" fill="#ea580c" />
+  <text x="120" y="75">1</text>
+  <rect x="164" y="4" width="72" height="92" rx="18" fill="#a16207" />
+  <text x="200" y="75">2</text>
+  <rect x="244" y="4" width="72" height="92" rx="18" fill="#15803d" />
+  <text x="280" y="75">3</text>
+  <rect x="324" y="4" width="72" height="92" rx="18" fill="#0f766e" />
+  <text x="360" y="75">4</text>
+  <rect x="404" y="4" width="72" height="92" rx="18" fill="#0369a1" />
+  <text x="440" y="75">5</text>
+  <rect x="484" y="4" width="72" height="92" rx="18" fill="#4338ca" />
+  <text x="520" y="75">6</text>
+  <rect x="564" y="4" width="72" height="92" rx="18" fill="#7e22ce" />
+  <text x="600" y="75">7</text>
+  <rect x="644" y="4" width="72" height="92" rx="18" fill="#be185d" />
+  <text x="680" y="75">8</text>
+  <rect x="724" y="4" width="72" height="92" rx="18" fill="#475569" />
+  <text x="760" y="75">9</text>
+</svg>

@@ -59,6 +59,14 @@ By default the number rolls only when its value changes. With `animateOnMount` i
 
 <ComponentPreview name="rolling-number-custom-parts" />
 
+### Digits as images
+
+Pass `children` to `RollingNumber.Digit` to draw each digit yourself; it rolls the same way. The argument is always `0` to `9`, whatever the locale.
+
+<ComponentPreview name="rolling-number-custom-digits" />
+
+The window takes its size from what you draw, so give every digit the same fixed width and height. Prefer one image that holds 0–9: with one image per digit, each loads the first time it rolls past and may flash.
+
 ### Pace and direction
 
 Motion is controlled by CSS variables, set on the component or on any ancestor.
@@ -142,7 +150,11 @@ Also available as `RollingNumber.Root`. Accepts native `span` attributes and `re
 
 ### RollingNumber.Digit
 
-A single rolling digit. Must be rendered inside `RollingNumber`. Accepts native `span` attributes except `children`.
+A single rolling digit. Must be rendered inside `RollingNumber`. Accepts native `span` attributes, with `children` replaced by the function below.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `(digit: number) => ReactNode` | - | Draws each digit; shows text when omitted |
 
 ### RollingNumber.Symbol
 

@@ -53,7 +53,6 @@ interface RollingNumberContextValue {
   numerals: readonly string[];
   part: KeyedPart;
   slots: ReturnType<typeof rollingNumberVariants>;
-  /** Digits a newly mounted wheel rolls through. */
   steps: number;
   trend: 1 | -1;
 }
@@ -150,7 +149,13 @@ function RollingNumberRoot({
 /* -------------------------------------------------------------------------------------------------
  * Rolling Number Digit
  * -----------------------------------------------------------------------------------------------*/
-interface RollingNumberDigitProps extends Omit<ComponentPropsWithRef<"span">, "children"> {}
+interface RollingNumberDigitProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
+  /**
+   * Draw each digit yourself, such as with an image. Called with 0 to 9 in every locale.
+   * Omit to show the numeral as text.
+   */
+  children?: (digit: number) => ReactNode;
+}
 
 function RollingNumberDigit({className, ...props}: RollingNumberDigitProps) {
   const {numerals, part, slots, steps, trend} = useRollingNumberPart("Digit");

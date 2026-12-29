@@ -59,6 +59,14 @@ export default () => (
 
 <ComponentPreview name="rolling-number-custom-parts" />
 
+### 用图片画数字
+
+给 `RollingNumber.Digit` 传入 `children`，每个数字就由它来画，滚动效果不变。参数固定是 `0` 到 `9`，不随 locale 变化。
+
+<ComponentPreview name="rolling-number-custom-digits" />
+
+窗口大小取自画出来的内容，所以请给每个数字相同的固定宽高。建议把 0–9 放在同一张图里；每个数字单独一张图时，第一次滚到才会加载，可能闪一下。
+
 ### 速度与方向
 
 滚动参数是 CSS 变量，可以写在组件上，也可以写在任意外层元素上。
@@ -142,7 +150,11 @@ export default () => (
 
 ### RollingNumber.Digit
 
-单个滚动的数字，只能在 `RollingNumber` 内使用。支持除 `children` 外的原生 `span` 属性。
+单个滚动的数字，只能在 `RollingNumber` 内使用。支持原生 `span` 属性，其中 `children` 换成了下面的函数。
+
+| Prop | 类型 | 默认值 | 描述 |
+| --- | --- | --- | --- |
+| `children` | `(digit: number) => ReactNode` | - | 自定义每个数字的画法，省略时显示文字 |
 
 ### RollingNumber.Symbol
 

@@ -24,7 +24,7 @@ const visible = (digit: HTMLElement) => {
   return Object.fromEntries(
     [...digit.querySelectorAll<HTMLElement>(".rolling-number__glyph")]
       .map((glyph) => [
-        glyph.dataset["glyph"]!,
+        glyph.dataset["glyph"] ?? glyph.textContent,
         (glyph.getBoundingClientRect().top - box.top) / box.height,
       ])
       .filter(([, offset]) => Math.abs(offset as number) < 0.99),
@@ -121,6 +121,30 @@ describe("RollingNumber (browser)", () => {
 
     expect(delays).toEqual([0, 60]);
     await expect.poll(() => digits().map(visible), {timeout: 3000}).toEqual([{7: 0}, {7: 0}]);
+  });
+
+  it("rolls drawn digits, sized by what is drawn", async () => {
+    const number = (value: number) => (
+      <RollingNumber value={value}>
+        {() => (
+          <RollingNumber.Digit>
+            {(digit) => <span style={{display: "block", height: 80, width: 60}}>{digit}</span>}
+          </RollingNumber.Digit>
+        )}
+      </RollingNumber>
+    );
+    const view = await render(number(19));
+
+    for (const digit of digits()) {
+      expect(digit.getBoundingClientRect()).toMatchObject({height: 80, width: 60});
+    }
+    await view.rerender(number(20));
+    const ones = digits()[1]!;
+
+    pauseAt(ones, 0.5);
+    expect(Object.keys(visible(ones)).sort()).toEqual(["0", "9"]);
+    roll(ones)!.finish();
+    await expect.poll(() => digits().map(visible), {timeout: 3000}).toEqual([{2: 0}, {0: 0}]);
   });
 
   it("supports pace and direction from an ancestor", async () => {

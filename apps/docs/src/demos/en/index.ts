@@ -2271,6 +2271,10 @@ export const demos: Record<string, DemoItem> = {
     loader: () => import("./rolling-number/custom-parts").then((m) => m.CustomParts),
     file: "en/rolling-number/custom-parts.tsx",
   },
+  "rolling-number-custom-digits": {
+    loader: () => import("./rolling-number/custom-digits").then((m) => m.CustomDigits),
+    file: "en/rolling-number/custom-digits.tsx",
+  },
   "rolling-number-motion": {
     loader: () => import("./rolling-number/motion").then((m) => m.Motion),
     file: "en/rolling-number/motion.tsx",
