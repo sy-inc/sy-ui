@@ -25,6 +25,7 @@
     "(buttons)/button",
     "(buttons)/button-group",
     "(date-and-time)/calendar",
+    "(media)/card-stack",
     "(media)/carousel",
     "(layout)/card",
     "(forms)/cell-color-picker",

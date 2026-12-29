@@ -20,6 +20,7 @@ export * from "./breadcrumbs";
 export * from "./button";
 export * from "./button-group";
 export * from "./card";
+export * from "./card-stack";
 export * from "./cell-color-picker";
 export * from "./cell-select";
 export * from "./cell-slider";

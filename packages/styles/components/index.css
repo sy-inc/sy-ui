@@ -28,6 +28,7 @@
  * ------------------------------------------------------------------------------------------------ */
 @import "./accordion.css";
 @import "./breadcrumbs.css";
+@import "./card-stack.css";
 @import "./carousel.css";
 @import "./disclosure-group.css";
 @import "./disclosure.css";

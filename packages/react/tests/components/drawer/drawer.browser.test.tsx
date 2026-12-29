@@ -9,6 +9,8 @@ import "../../../../styles/dist/sy-inc.min.css";
 
 import {DrawerFixture} from "./fixtures";
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const dispatchDrag = (element: Element, start: number, end: number, vertical = true) => {
   const pointer = (type: string, value: number) =>
     element.dispatchEvent(
@@ -18,6 +20,7 @@ const dispatchDrag = (element: Element, start: number, end: number, vertical = t
         buttons: 1,
         clientX: vertical ? 100 : value,
         clientY: vertical ? value : 100,
+        isPrimary: true,
         pointerId: 1,
       }),
     );
@@ -35,6 +38,7 @@ const dispatchPointer = (element: Element, type: string, x: number, y: number, b
       buttons,
       clientX: x,
       clientY: y,
+      isPrimary: true,
       pointerId: 1,
     }),
   );
@@ -483,6 +487,24 @@ describe("Drawer (browser)", () => {
       expect(content.style.transform).toBe("");
       await expect.element(dialog).toBeInTheDocument();
       await expect.poll(() => content.hasAttribute("data-dragging")).toBe(false);
+    });
+
+    it("stays open when a quick swipe stops before letting go", async () => {
+      await render(<DrawerFixture defaultOpen />);
+
+      const dialog = page.getByRole("dialog", {name: "Drawer Title"});
+      const content = getContent();
+
+      dispatchPointer(dialog.element(), "pointerdown", 100, 100);
+      await sleep(5);
+      dispatchPointer(dialog.element(), "pointermove", 100, 140);
+      await sleep(150);
+      dispatchPointer(dialog.element(), "pointerup", 100, 140);
+
+      expect(content.style.transform).toBe("");
+      await expect.poll(() => content.hasAttribute("data-dragging")).toBe(false);
+      expect(content).not.toHaveAttribute("data-exiting");
+      await expect.element(dialog).toBeInTheDocument();
     });
 
     it("abandons a press released outside Content before the drag threshold", async () => {

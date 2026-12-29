@@ -20,6 +20,7 @@ export * from "./message-list/message-list.styles";
 export * from "./card/card.styles";
 export * from "./cell-slider/cell-slider.styles";
 export * from "./cell-switch/cell-switch.styles";
+export * from "./card-stack/card-stack.styles";
 export * from "./carousel/carousel.styles";
 export * from "./checkbox-group/checkbox-group.styles";
 export * from "./checkbox-button-group/checkbox-button-group.styles";

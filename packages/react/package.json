@@ -39,6 +39,11 @@
       "import": "./src/components/avatar-group/index.ts",
       "default": "./src/components/avatar-group/index.ts"
     },
+    "./card-stack": {
+      "types": "./src/components/card-stack/index.ts",
+      "import": "./src/components/card-stack/index.ts",
+      "default": "./src/components/card-stack/index.ts"
+    },
     "./carousel": {
       "types": "./src/components/carousel/index.ts",
       "import": "./src/components/carousel/index.ts",

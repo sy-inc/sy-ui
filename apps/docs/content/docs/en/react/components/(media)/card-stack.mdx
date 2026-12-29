@@ -1,0 +1,127 @@
+---
+title: CardStack
+description: A pile of cards to go through one at a time. Swipe or press the top card to send it to the bottom.
+links:
+  source: card-stack/card-stack.tsx
+  styles: card-stack.css
+  storybook: Components/CardStack
+---
+
+## Usage
+
+```tsx
+import {CardStack} from "@sy-inc/react";
+```
+
+<ComponentPreview name="card-stack-default" />
+
+Swiping left or right, clicking, or pressing Enter all bring up the next card, and the pile starts over after the last one. For content that people scroll back and forth through, use [Carousel](/docs/react/components/carousel).
+
+## Anatomy
+
+```tsx
+import {CardStack} from "@sy-inc/react";
+
+export default () => (
+  <CardStack aria-label="Offers">
+    <CardStack.Content>
+      <CardStack.Item />
+      <CardStack.Item />
+    </CardStack.Content>
+    <CardStack.Dots />
+  </CardStack>
+);
+```
+
+`CardStack.Dots` is optional.
+
+## Examples
+
+### Controlled
+
+Use `index` and `onIndexChange` to keep other content in step with the top card. The index changes as soon as the card is let go, not when its animation ends.
+
+<ComponentPreview name="card-stack-controlled" />
+
+## Content and layout
+
+- A card can hold anything and keeps its own size. The pile is as tall as its tallest card, and cards line up at the bottom. CardStack adds no background, border, or shadow.
+- Three cards show at most. The rest wait behind the pile.
+- A single card is plain content: it cannot be thrown, and the dots are not rendered.
+- Links and buttons inside the top card keep working. Clicking one does not throw the card.
+- A thrown card leaves the pile sideways. Put `overflow-x-clip` on a container around the pile to keep it from widening the page.
+
+## Styling
+
+### Global CSS
+
+Use the `@layer components` directive to customize the component classes. [Learn more](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes).
+
+```css
+@layer components {
+  .card-stack__dot {
+    @apply bg-accent;
+  }
+}
+```
+
+## Styling reference
+
+### CSS classes
+
+[View source styles](https://github.com/sy-inc/sy-inc/blob/v3/packages/styles/components/card-stack.css).
+
+- `.card-stack` - Root element
+- `.card-stack__content` - The pile
+- `.card-stack__item` - A single card
+- `.card-stack__trigger` - The button for keyboards and screen readers; shows the focus ring
+- `.card-stack__dots` - Row of dots
+- `.card-stack__dot` - A single dot, in the surrounding text color
+
+### Data attributes
+
+| Attribute | On | Description |
+| --- | --- | --- |
+| `data-count` | `CardStack.Content` | Number of cards |
+| `data-dragging` | `CardStack.Content` | `"true"` while the top card is dragged |
+| `data-current` | `CardStack.Item`, dot | `"true"` on the top card and its dot |
+| `data-depth` | `CardStack.Item` | Place in the pile; `0` is the top |
+| `data-exiting` | `CardStack.Item` | `"left"` or `"right"` while the card flies off |
+
+Stable `data-slot` values are `card-stack`, `card-stack-content`, `card-stack-trigger`, `card-stack-item`, `card-stack-dots`, and `card-stack-dot`.
+
+## Accessibility
+
+- Give the root an `aria-label` that says what the cards are.
+- The pile has one button, reached with Tab and pressed with Enter or Space. Set its name with `nextLabel`.
+- Only the top card is exposed to assistive technology. It is labelled with its position, such as `1 / 3`; pass `aria-label` to `CardStack.Item` to change that.
+- The pile is a polite live region. The dots are hidden from assistive technology.
+- With reduced motion turned on, cards swap in place. A card still follows the pointer while it is dragged.
+
+## API reference
+
+### CardStack
+
+Also available as `CardStack.Root`. Accepts native `div` attributes and `ref`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `index` | `number` | - | Card on top (controlled) |
+| `defaultIndex` | `number` | `0` | Card on top at first (uncontrolled) |
+| `onIndexChange` | `(index: number) => void` | - | Called with the next card's index when the top card is thrown |
+
+### CardStack.Content
+
+Accepts native `div` attributes and `ref`. Its direct children must be `CardStack.Item`, or components that render one.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `nextLabel` | `string` | `"Next card"` | Accessible name of the button that throws the top card |
+
+### CardStack.Item
+
+Accepts native `div` attributes and `ref`.
+
+### CardStack.Dots
+
+Accepts native `div` attributes except `children`, and `ref`.

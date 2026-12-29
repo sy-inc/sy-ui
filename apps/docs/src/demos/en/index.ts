@@ -526,6 +526,16 @@ export const demos: Record<string, DemoItem> = {
     file: "en/card/custom-styles.tsx",
   },
 
+  // CardStack Demo
+  "card-stack-default": {
+    loader: () => import("./card-stack/default").then((m) => m.Default),
+    file: "en/card-stack/default.tsx",
+  },
+  "card-stack-controlled": {
+    loader: () => import("./card-stack/controlled").then((m) => m.Controlled),
+    file: "en/card-stack/controlled.tsx",
+  },
+
   // CellSelect Demo
   "cell-select-usage": {
     loader: () => import("./cell-select/usage").then((m) => m.Usage),

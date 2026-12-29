@@ -1,0 +1,145 @@
+/* CardStack: a pile of cards. The top one is thrown off and comes back at the bottom. */
+.card-stack {
+  @apply flex w-full flex-col items-center gap-5;
+}
+
+/* Every card shares one grid cell, so the pile is as tall as its tallest card and cards of
+   different heights line up at the bottom. */
+.card-stack__content {
+  @apply relative isolate grid w-full items-end justify-items-center;
+
+  /* Written by the component while the top card is dragged: pixels moved, and how far (0 to 1)
+     the next card has turned upright. */
+  --card-stack-drag: 0;
+  --card-stack-reveal: 0;
+
+  --card-stack-top-x: 0rem;
+  --card-stack-top-rotate: 0deg;
+  --card-stack-next-x: 2.25rem;
+  --card-stack-next-y: -0.625rem;
+  --card-stack-next-rotate: 9deg;
+
+  /* Two cards lean away from each other: with nothing on the left, a centered top card looks lopsided. */
+  &[data-count="2"] {
+    --card-stack-top-x: -0.875rem;
+    --card-stack-top-rotate: -4deg;
+    --card-stack-next-x: 1.625rem;
+    --card-stack-next-y: -0.5rem;
+    --card-stack-next-rotate: 7deg;
+  }
+
+  &:not([data-count="1"]) {
+    @apply cursor-grab touch-pan-y select-none no-highlight;
+  }
+
+  &[data-dragging="true"] {
+    @apply cursor-grabbing;
+  }
+}
+
+/* The keyboard and screen reader way to throw. Pointers go to the pile itself. */
+.card-stack__trigger {
+  @apply pointer-events-none absolute inset-0 rounded-3xl;
+
+  /* Inset and above the cards: the pile is usually clipped sideways, and a card as wide as the
+     pile would cover a ring behind it. */
+  z-index: calc(var(--card-stack-count) * 2 + 1);
+
+  &:focus-visible,
+  &[data-focus-visible="true"] {
+    @apply status-focused-inset;
+  }
+}
+
+.card-stack__item {
+  @apply max-w-full [grid-area:1/1];
+
+  /* Default pose: past the third card, hidden behind the pile. */
+  z-index: calc(var(--card-stack-count) - var(--card-stack-depth));
+  opacity: 0;
+  translate: 0 -0.375rem;
+  scale: 0.93;
+  filter: brightness(0.72);
+
+  /**
+   * Transitions
+   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
+   */
+  transition-property: translate, rotate, scale, filter, opacity;
+  transition-duration: 400ms;
+  transition-timing-function: var(--ease-out-fluid);
+  @apply motion-reduce:transition-none;
+
+  &[data-depth="0"] {
+    opacity: 1;
+    translate: calc(var(--card-stack-top-x) + var(--card-stack-drag) * 1px) 0;
+    rotate: calc(var(--card-stack-top-rotate) + var(--card-stack-drag) * 0.06deg);
+    scale: 1;
+    filter: brightness(1);
+  }
+
+  &[data-depth="1"] {
+    opacity: 1;
+    translate: calc(
+        var(--card-stack-next-x) + (var(--card-stack-top-x) - var(--card-stack-next-x)) *
+          var(--card-stack-reveal)
+      )
+      calc(var(--card-stack-next-y) * (1 - var(--card-stack-reveal)));
+    rotate: calc(
+      var(--card-stack-next-rotate) +
+        (var(--card-stack-top-rotate) - var(--card-stack-next-rotate)) * var(--card-stack-reveal)
+    );
+    scale: calc(0.93 + 0.07 * var(--card-stack-reveal));
+    filter: brightness(calc(0.72 + 0.28 * var(--card-stack-reveal)));
+  }
+
+  &[data-depth="2"] {
+    opacity: 1;
+    translate: -2.25rem -0.5rem;
+    rotate: -9deg;
+  }
+
+  /* On its way out: still above the pile, although it already counts as the bottom card. Of two
+     cards in the air, the one thrown first stays on top. */
+  &[data-exiting] {
+    z-index: calc(var(--card-stack-count) * 2 - var(--card-stack-depth));
+    opacity: 1;
+    translate: -120% 0;
+    rotate: -18deg;
+    scale: 1;
+    filter: brightness(1);
+    transition-duration: 170ms;
+    transition-timing-function: var(--ease-out-quad);
+  }
+
+  &[data-exiting="right"] {
+    translate: 120% 0;
+    rotate: 18deg;
+  }
+}
+
+/* The dragged card and the one it uncovers follow the pointer. A card still in the air keeps its
+   transition: cancelling it would drop the card halfway. */
+.card-stack__content[data-dragging="true"]
+  > .card-stack__item:is([data-depth="0"], [data-depth="1"]):not([data-exiting]) {
+  transition: none;
+}
+
+/* The height is reserved, so the dots do not shift the layout when they appear after hydration. */
+.card-stack__dots {
+  @apply flex min-h-1.5 items-center justify-center gap-1.5;
+}
+
+/* Takes the surrounding text color, so it stays visible on any background the text is on. */
+.card-stack__dot {
+  @apply h-1.5 w-1.5 rounded-full bg-current opacity-40;
+
+  transition:
+    width 250ms var(--ease-smooth),
+    opacity 250ms var(--ease-smooth);
+  @apply motion-reduce:transition-none;
+
+  &[data-current="true"] {
+    @apply w-4.5 opacity-100;
+  }
+}

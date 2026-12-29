@@ -23,6 +23,7 @@ import {
   Modal as ModalPrimitive,
 } from "react-aria-components/Modal";
 
+import {usePointerDrag} from "../../hooks/use-pointer-drag";
 import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {CloseButton} from "../close-button";
@@ -212,28 +213,14 @@ function nonModalProps(
   };
 }
 
-// px of movement before a press becomes a drag, so taps don't nudge the panel.
-const DRAG_THRESHOLD = 8;
-
-function useDrawerDrag(
-  contentRef: React.RefObject<HTMLDivElement | null>,
-  context: DrawerContextValue,
-) {
+function useDrawerDrag(context: DrawerContextValue) {
   const overlayState = use(OverlayTriggerStateContext);
-  const drag = useRef({
-    active: false,
-    dragging: false,
-    last: 0,
-    lastTime: 0,
-    offset: 0,
-    pointerId: -1,
-    size: 0,
-    start: 0,
-    velocity: 0,
-  });
+  const size = useRef(0);
   const vertical = context.placement === "top" || context.placement === "bottom";
   const direction = context.placement === "top" || context.placement === "left" ? -1 : 1;
-  const position = (event: React.PointerEvent) => (vertical ? event.clientY : event.clientX);
+  // Dragging away from dismissal is only meaningful while a larger snap point exists.
+  const canExpand = context.activeIndex < context.parsedSnapPoints.length - 1;
+  const clamp = (delta: number) => (canExpand ? delta : direction * Math.max(0, direction * delta));
   const backdropOf = (element: HTMLElement) =>
     element.closest<HTMLElement>("[data-slot='drawer-backdrop']");
   // Clearing the inline styles hands the panel and the scrim back to their own CSS transitions.
@@ -246,141 +233,79 @@ function useDrawerDrag(
     backdrop?.style.removeProperty("--drawer-drag-progress");
   };
 
-  const onPointerDown = (event: React.PointerEvent) => {
-    if (event.button !== 0 || drag.current.active || context.nestedOpen || event.defaultPrevented)
-      return;
-    // Nothing to do with a drag that can neither dismiss nor move between snap points.
-    if (!context.isDismissable && context.parsedSnapPoints.length < 2) return;
-    const target = event.target as HTMLElement;
+  const drag = usePointerDrag({
+    isVertical: vertical,
+    onEnd: (event, {isCancelled, offset: delta, velocity}) => {
+      const element = event.currentTarget;
+      const offset = clamp(delta);
+      const shouldClose =
+        !isCancelled &&
+        context.isDismissable &&
+        (direction * offset > size.current * context.closeThreshold || direction * velocity > 0.5);
 
-    // React bubbles events from nested (portaled) drawers through this one; only drag our own content.
-    if (target.closest("[data-slot='drawer-content']") !== event.currentTarget) return;
-    const onHandle = target.closest("[data-slot='drawer-handle']") !== null;
+      context.onRelease?.(event);
+      context.setDragging(false);
+      if (!isCancelled && !shouldClose && context.parsedSnapPoints.length) {
+        const points = context.parsedSnapPoints.map((point) =>
+          pointPixels(point, element, vertical),
+        );
+        const desired = size.current - direction * offset;
+        let nearest = 0;
 
-    if (context.isHandleOnly && !onHandle) return;
-    // The handle is role="button" with snap points but still drags, so it skips this exclusion.
-    if (
-      !onHandle &&
-      target.closest(
-        "input, textarea, button, [role='button'], select, a, [data-slot='drawer-body']",
-      )
-    )
-      return;
-    const start = position(event);
+        points.forEach((point, index) => {
+          if (Math.abs(point - desired) < Math.abs(points[nearest]! - desired)) nearest = index;
+        });
+        context.setSnapIndex(nearest);
+      }
+      // Before closing: the CSS exit starts from its own transform, not an inline transition:none.
+      resetTransform(element);
+      if (shouldClose) overlayState?.close();
+    },
+    onMove: (event, delta) => {
+      const element = event.currentTarget;
+      const offset = clamp(delta);
 
-    drag.current = {
-      active: true,
-      dragging: false,
-      last: start,
-      lastTime: event.timeStamp,
-      offset: 0,
-      pointerId: event.pointerId,
-      size: 0,
-      start,
-      velocity: 0,
-    };
-  };
-  const onPointerMove = (event: React.PointerEvent) => {
-    const state = drag.current;
-    const element = contentRef.current;
+      element.style.transform = `translate${vertical ? "Y" : "X"}(${offset}px)`;
+      // The scrim follows the finger toward dismissal: 0 at rest, 1 once the panel is fully dragged out.
+      if (context.isDismissable && size.current > 0) {
+        const progress = Math.min(1, Math.max(0, (direction * offset) / size.current));
 
-    if (!state.active || !element || state.pointerId !== event.pointerId) return;
-    // Released outside Content before capture began, so its pointerup never reached us.
-    if (!(event.buttons & 1)) {
-      onPointerCancel(event);
-
-      return;
-    }
-    const current = position(event);
-    const delta = current - state.start;
-    const elapsed = event.timeStamp - state.lastTime;
-
-    if (elapsed > 0) state.velocity = (current - state.last) / elapsed;
-    state.last = current;
-    state.lastTime = event.timeStamp;
-    if (!state.dragging) {
-      if (Math.abs(delta) < DRAG_THRESHOLD) return;
-      state.dragging = true;
-      state.size = vertical ? element.offsetHeight : element.offsetWidth;
+        backdropOf(element)?.style.setProperty("--drawer-drag-progress", String(progress));
+      }
+      context.onDrag?.(event);
+    },
+    onStart: ({currentTarget: element}) => {
+      size.current = vertical ? element.offsetHeight : element.offsetWidth;
       element.style.transition = "none";
       backdropOf(element)?.style.setProperty("transition", "none");
-      try {
-        element.setPointerCapture(event.pointerId);
-      } catch {
-        // Pointer capture is unavailable in some browser and test environments.
-      }
       context.setDragging(true);
-    }
-    // Dragging away from dismissal is only meaningful while a larger snap point exists.
-    const canExpand = context.activeIndex < context.parsedSnapPoints.length - 1;
+    },
+  });
 
-    state.offset = canExpand ? delta : direction * Math.max(0, direction * delta);
-    element.style.transform = `translate${vertical ? "Y" : "X"}(${state.offset}px)`;
-    // The scrim follows the finger toward dismissal: 0 at rest, 1 once the panel is fully dragged out.
-    if (context.isDismissable && state.size > 0) {
-      const progress = Math.min(1, Math.max(0, (direction * state.offset) / state.size));
+  return {
+    ...drag,
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      if (context.nestedOpen || event.defaultPrevented) return;
+      // Nothing to do with a drag that can neither dismiss nor move between snap points.
+      if (!context.isDismissable && context.parsedSnapPoints.length < 2) return;
+      const target = event.target as HTMLElement;
 
-      backdropOf(element)?.style.setProperty("--drawer-drag-progress", String(progress));
-    }
-    context.onDrag?.(event);
+      // React bubbles events from nested (portaled) drawers through this one; only drag our own content.
+      if (target.closest("[data-slot='drawer-content']") !== event.currentTarget) return;
+      const onHandle = target.closest("[data-slot='drawer-handle']") !== null;
+
+      if (context.isHandleOnly && !onHandle) return;
+      // The handle is role="button" with snap points but still drags, so it skips this exclusion.
+      if (
+        !onHandle &&
+        target.closest(
+          "input, textarea, button, [role='button'], select, a, [data-slot='drawer-body']",
+        )
+      )
+        return;
+      drag.onPointerDown(event);
+    },
   };
-  // Ends the gesture; returns the content element when a drag actually happened.
-  const endDrag = (event: React.PointerEvent) => {
-    const state = drag.current;
-    const element = contentRef.current;
-    const wasDragging = state.active && state.dragging;
-
-    if (state.pointerId !== event.pointerId) return null;
-    state.active = false;
-    state.dragging = false;
-    if (!wasDragging || !element) return null;
-    context.onRelease?.(event);
-    context.setDragging(false);
-
-    return element;
-  };
-  const onPointerUp = (event: React.PointerEvent) => {
-    const state = drag.current;
-    const element = endDrag(event);
-
-    if (!element) return;
-    const dimension = state.size;
-    const shouldClose =
-      context.isDismissable &&
-      (direction * state.offset > dimension * context.closeThreshold ||
-        direction * state.velocity > 0.5);
-
-    if (shouldClose) {
-      // Let the CSS exit start from its own transform rather than an inline transition:none.
-      resetTransform(element);
-      overlayState?.close();
-
-      return;
-    }
-    if (context.parsedSnapPoints.length) {
-      const points = context.parsedSnapPoints.map((point) => pointPixels(point, element, vertical));
-      const desired = dimension - direction * state.offset;
-      let nearest = 0;
-
-      points.forEach((point, index) => {
-        if (Math.abs(point - desired) < Math.abs(points[nearest]! - desired)) nearest = index;
-      });
-      context.setSnapIndex(nearest);
-    }
-    resetTransform(element);
-  };
-  // The browser took over the gesture (e.g. scroll or zoom): abandon it without closing or snapping.
-  const onPointerCancel = (event: React.PointerEvent) => {
-    const element = endDrag(event);
-
-    if (element) resetTransform(element);
-  };
-  const onLostPointerCapture = (event: React.PointerEvent) => {
-    // Moving capture from a hit child to Content fires this on that child first.
-    if (event.target === event.currentTarget) onPointerCancel(event);
-  };
-
-  return {onLostPointerCapture, onPointerCancel, onPointerDown, onPointerMove, onPointerUp};
 }
 
 export interface DrawerRootProps extends ComponentPropsWithRef<typeof DialogTriggerPrimitive> {
@@ -597,7 +522,7 @@ export const DrawerContent = ({
   );
   const state = use(OverlayTriggerStateContext);
   const contentRef = useObjectRef(ref);
-  const dragHandlers = useDrawerDrag(contentRef, context);
+  const dragHandlers = useDrawerDrag(context);
   const point = context.parsedSnapPoints[context.activeIndex];
   const extent =
     point === undefined

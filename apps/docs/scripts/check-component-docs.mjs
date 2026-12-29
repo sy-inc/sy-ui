@@ -45,6 +45,7 @@ export const REQUIRED_COMPONENT_DOCS = [
   "image-field",
   "content-toc",
   "rolling-number",
+  "card-stack",
 ];
 
 const LANGUAGES = ["en", "cn"];

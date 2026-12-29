@@ -1,0 +1,127 @@
+---
+title: CardStack 叠卡
+description: 叠成一叠、一次看一张的卡片。滑动或点按最上面那张，它就收到最底下。
+links:
+  source: card-stack/card-stack.tsx
+  styles: card-stack.css
+  storybook: Components/CardStack
+---
+
+## 用法
+
+```tsx
+import {CardStack} from "@sy-inc/react";
+```
+
+<ComponentPreview name="card-stack-default" />
+
+左右滑、点一下或按 Enter 都会换到下一张，最后一张之后回到第一张。需要来回滚动浏览的内容，请使用 [Carousel](/docs/react/components/carousel)。
+
+## 组件结构
+
+```tsx
+import {CardStack} from "@sy-inc/react";
+
+export default () => (
+  <CardStack aria-label="优惠">
+    <CardStack.Content>
+      <CardStack.Item />
+      <CardStack.Item />
+    </CardStack.Content>
+    <CardStack.Dots />
+  </CardStack>
+);
+```
+
+`CardStack.Dots` 可以省略。
+
+## 示例
+
+### 受控
+
+用 `index` 与 `onIndexChange` 让其他内容跟着最上面那张变化。松手时索引就会改变，不必等动画结束。
+
+<ComponentPreview name="card-stack-controlled" />
+
+## 内容与布局
+
+- 卡片可以放任意内容，并保持自己的尺寸。整叠的高度取最高的那张，卡片底边对齐。组件不附带背景、边框或阴影。
+- 最多露出三张，其余的藏在后面。
+- 只有一张时就是静态内容：不能滑动，也不显示小点。
+- 最上面那张里的链接和按钮照常可用，点它们不会换卡片。
+- 甩出去的卡片会从侧面离开。请在外层容器加上 `overflow-x-clip`，避免页面被撑宽。
+
+## 自定义样式
+
+### 全局 CSS
+
+可使用 `@layer components` 指令自定义组件类。[了解更多](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes)。
+
+```css
+@layer components {
+  .card-stack__dot {
+    @apply bg-accent;
+  }
+}
+```
+
+## 样式参考
+
+### CSS 类
+
+[查看源码样式](https://github.com/sy-inc/sy-inc/blob/v3/packages/styles/components/card-stack.css)。
+
+- `.card-stack` - 根节点
+- `.card-stack__content` - 整叠卡片
+- `.card-stack__item` - 单张卡片
+- `.card-stack__trigger` - 供键盘与读屏使用的按钮，焦点环显示在它上面
+- `.card-stack__dots` - 一排小点
+- `.card-stack__dot` - 单个小点，颜色跟随周围文字
+
+### 数据属性
+
+| 属性 | 所在部件 | 描述 |
+| --- | --- | --- |
+| `data-count` | `CardStack.Content` | 卡片数量 |
+| `data-dragging` | `CardStack.Content` | 拖动最上面那张时为 `"true"` |
+| `data-current` | `CardStack.Item`、小点 | 最上面那张及其小点为 `"true"` |
+| `data-depth` | `CardStack.Item` | 在这一叠里的位置，`0` 为最上面 |
+| `data-exiting` | `CardStack.Item` | 卡片飞出时为 `"left"` 或 `"right"` |
+
+稳定的 `data-slot` 为 `card-stack`、`card-stack-content`、`card-stack-trigger`、`card-stack-item`、`card-stack-dots` 与 `card-stack-dot`。
+
+## 无障碍
+
+- 请给根节点加上 `aria-label`，说明这些卡片是什么。
+- 整叠只有一个按钮，用 Tab 聚焦，按 Enter 或空格换下一张。用 `nextLabel` 设置它的名称。
+- 只有最上面那张对辅助技术可见，默认以位置命名，例如 `1 / 3`；在 `CardStack.Item` 上传入 `aria-label` 可以替换。
+- 整叠是一个 polite 实时区域。小点对辅助技术隐藏。
+- 开启“减少动态效果”后，卡片直接换位；拖动时卡片仍会跟手。
+
+## API 参考
+
+### CardStack
+
+也可写作 `CardStack.Root`。支持原生 `div` 属性与 `ref`。
+
+| Prop | 类型 | 默认值 | 描述 |
+| --- | --- | --- | --- |
+| `index` | `number` | - | 最上面是第几张（受控） |
+| `defaultIndex` | `number` | `0` | 最初最上面是第几张（非受控） |
+| `onIndexChange` | `(index: number) => void` | - | 最上面那张被换下时调用，参数为下一张的索引 |
+
+### CardStack.Content
+
+支持原生 `div` 属性与 `ref`。直接子元素必须是 `CardStack.Item`，或会渲染它的组件。
+
+| Prop | 类型 | 默认值 | 描述 |
+| --- | --- | --- | --- |
+| `nextLabel` | `string` | `"Next card"` | 换下一张的按钮的无障碍名称 |
+
+### CardStack.Item
+
+支持原生 `div` 属性与 `ref`。
+
+### CardStack.Dots
+
+支持除 `children` 外的原生 `div` 属性，以及 `ref`。
