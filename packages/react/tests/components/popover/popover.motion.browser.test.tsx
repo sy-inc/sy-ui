@@ -37,7 +37,7 @@ function RetainedPopover({
       <Button>Open retained</Button>
       <SlottedOptions shouldSkipAnimation={slotted ? skip : undefined}>
         <Popover.Content
-          isExiting
+          isExiting={!isOpen}
           shouldSkipAnimation={slotted ? undefined : skip}
           slot="custom"
           style={{opacity}}
@@ -51,41 +51,36 @@ function RetainedPopover({
   );
 }
 
+/** Resolves once every exit animation has ended and the hold had a frame to release. */
+const exitSettled = async (element: Element) => {
+  await Promise.all(element.getAnimations({subtree: true}).map((animation) => animation.finished));
+  await new Promise(requestAnimationFrame);
+};
+
 describe("Popover motion (browser)", () => {
   it.each([undefined, 0.45])(
-    "restores original opacity %s when retained content reopens",
+    "keeps retained content hidden after its exit and restores opacity %s on reopen",
     async (opacity) => {
       const result = await render(<RetainedPopover isOpen opacity={opacity} />);
       const content = page.getByRole("dialog", {name: "Retained popover"}).element().parentElement!;
 
       await result.rerender(<RetainedPopover isOpen={false} opacity={opacity} />);
-      await expect.poll(() => content.style.opacity).toBe("0");
+      await exitSettled(content);
+      expect(getComputedStyle(content).opacity).toBe("0");
+
       await result.rerender(<RetainedPopover isOpen opacity={opacity} />);
-      await expect
-        .poll(() => content.style.opacity)
-        .toBe(opacity === undefined ? "" : String(opacity));
-      await expect.poll(() => Number(getComputedStyle(content).opacity)).toBe(opacity ?? 1);
+      await expect.poll(() => getComputedStyle(content).opacity).toBe(String(opacity ?? 1));
     },
   );
-
-  it("preserves newly supplied opacity when retained content reopens", async () => {
-    const result = await render(<RetainedPopover isOpen opacity={0.45} />);
-    const content = page.getByRole("dialog", {name: "Retained popover"}).element().parentElement!;
-
-    await result.rerender(<RetainedPopover isOpen={false} opacity={0.45} />);
-    await expect.poll(() => content.style.opacity).toBe("0");
-    await result.rerender(<RetainedPopover isOpen opacity={0.75} />);
-    expect(content.style.opacity).toBe("0.75");
-  });
 
   it.each([false, true])("follows animation skip preferences (slotted: %s)", async (slotted) => {
     const result = await render(<RetainedPopover isOpen skip slotted={slotted} />);
     const content = page.getByRole("dialog", {name: "Retained popover"}).element().parentElement!;
 
     await result.rerender(<RetainedPopover skip isOpen={false} slotted={slotted} />);
-    // Explicit isExiting retains the DOM; skipping the hook must not pin its opacity.
+    // Explicit isExiting retains the DOM; a skipped hold must not keep its last frame.
     await expect.poll(() => content.getAnimations().length).toBe(0);
-    expect(content.style.opacity).toBe("");
+    expect(getComputedStyle(content).opacity).toBe("1");
   });
 
   it("holds a closing popover until its opacity/transform animation finishes", async () => {

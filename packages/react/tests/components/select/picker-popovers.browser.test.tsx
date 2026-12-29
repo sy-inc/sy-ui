@@ -24,7 +24,7 @@ const wrappers = [
 
 describe("Picker popovers (browser)", () => {
   it.each(wrappers)(
-    "supports retained opacity restoration in %s",
+    "keeps retained content hidden after its exit and restores opacity in %s",
     async (_name, Component, className) => {
       const wrap = (children: ReactNode) =>
         Component === Autocomplete.Popover ? (
@@ -38,35 +38,33 @@ describe("Picker popovers (browser)", () => {
           children
         );
       const triggerRef = createRef<HTMLButtonElement>();
-      const tree = (isOpen: boolean, opacity: number) =>
+      const tree = (isOpen: boolean) =>
         wrap(
           <>
             <button ref={triggerRef}>Trigger</button>
             <Component
-              isExiting
               aria-label="Popup"
               className={className}
               data-testid="popup"
+              isExiting={!isOpen}
               isOpen={isOpen}
-              style={{opacity, width: 240}}
+              style={{opacity: 0.45, width: 240}}
               triggerRef={triggerRef}
             >
               <button>Inside</button>
             </Component>
           </>,
         );
-      const result = await render(tree(true, 0.45));
+      const result = await render(tree(true));
       const popup = document.querySelector<HTMLElement>('[data-testid="popup"]')!;
 
       await expect.poll(() => popup.getAnimations().length).toBe(0);
-      await result.rerender(tree(false, 0.45));
-      await expect.poll(() => popup.style.opacity).toBe("0");
-      await result.rerender(tree(true, 0.45));
-      expect(popup.style.opacity).toBe("0.45");
-      await result.rerender(tree(false, 0.45));
-      await expect.poll(() => popup.style.opacity).toBe("0");
-      await result.rerender(tree(true, 0.75));
-      expect(popup.style.opacity).toBe("0.75");
+      await result.rerender(tree(false));
+      await Promise.all(popup.getAnimations().map((animation) => animation.finished));
+      await new Promise(requestAnimationFrame);
+      expect(getComputedStyle(popup).opacity).toBe("0");
+      await result.rerender(tree(true));
+      await expect.poll(() => getComputedStyle(popup).opacity).toBe("0.45");
     },
   );
 

@@ -2,22 +2,16 @@
 
 import {ArrowUpFromLine, Sparkles} from "@gravity-ui/icons";
 import {AlertDialog, Button} from "@sy-inc/react";
-import React from "react";
-
-const iconMap: Record<string, React.ComponentType<{className?: string}>> = {
-  "gravity-ui:arrow-up-from-line": ArrowUpFromLine,
-  "gravity-ui:sparkles": Sparkles,
-};
 
 export function CustomAnimations() {
   const animations = [
     {
       classNames: {
         backdrop: [
-          "data-[entering]:duration-400",
-          "data-[entering]:ease-[cubic-bezier(0.16,1,0.3,1)]",
-          "data-[exiting]:duration-200",
-          "data-[exiting]:ease-[cubic-bezier(0.7,0,0.84,0)]",
+          "data-[entering]:animation-duration-400",
+          "data-[entering]:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+          "data-[exiting]:animation-duration-200",
+          "data-[exiting]:[animation-timing-function:cubic-bezier(0.7,0,0.84,0)]",
         ].join(" "),
         container: [
           "data-[entering]:animate-in",
@@ -34,16 +28,16 @@ export function CustomAnimations() {
       },
       description:
         "基于物理感的弹性缩放，模拟高阻尼弹簧：瞬态响应快、回落时间长，适合警告框与模态框。",
-      icon: "gravity-ui:sparkles",
+      icon: Sparkles,
       name: "运动学缩放",
     },
     {
       classNames: {
         backdrop: [
-          "data-[entering]:duration-500",
-          "data-[entering]:ease-[cubic-bezier(0.25,1,0.5,1)]",
-          "data-[exiting]:duration-200",
-          "data-[exiting]:ease-[cubic-bezier(0.5,0,0.75,0)]",
+          "data-[entering]:animation-duration-500",
+          "data-[entering]:[animation-timing-function:cubic-bezier(0.25,1,0.5,1)]",
+          "data-[exiting]:animation-duration-200",
+          "data-[exiting]:[animation-timing-function:cubic-bezier(0.5,0,0.75,0)]",
         ].join(" "),
         container: [
           "data-[entering]:animate-in",
@@ -60,44 +54,40 @@ export function CustomAnimations() {
       },
       description:
         "模拟在介质中运动并受流体阻力影响，避免机械式线性，更自然、更贴地，适合底部抽屉或 Toast。",
-      icon: "gravity-ui:arrow-up-from-line",
+      icon: ArrowUpFromLine,
       name: "流体滑入",
     },
   ];
 
   return (
     <div className="flex flex-wrap gap-4">
-      {animations.map(({classNames, description, icon, name}) => {
-        const IconComponent = iconMap[icon];
-
-        return (
-          <AlertDialog key={name}>
-            <Button variant="secondary">{name}</Button>
-            <AlertDialog.Backdrop className={classNames.backdrop}>
-              <AlertDialog.Container className={classNames.container}>
-                <AlertDialog.Dialog className="sm:max-w-[400px]">
-                  <AlertDialog.CloseTrigger />
-                  <AlertDialog.Header>
-                    <AlertDialog.Icon status="accent">
-                      {!!IconComponent && <IconComponent className="size-5" />}
-                    </AlertDialog.Icon>
-                    <AlertDialog.Heading>{name} 动画</AlertDialog.Heading>
-                  </AlertDialog.Header>
-                  <AlertDialog.Body>
-                    <p className="mt-1">{description}</p>
-                  </AlertDialog.Body>
-                  <AlertDialog.Footer>
-                    <Button slot="close" variant="tertiary">
-                      关闭
-                    </Button>
-                    <Button slot="close">再试一次</Button>
-                  </AlertDialog.Footer>
-                </AlertDialog.Dialog>
-              </AlertDialog.Container>
-            </AlertDialog.Backdrop>
-          </AlertDialog>
-        );
-      })}
+      {animations.map(({classNames, description, icon: Icon, name}) => (
+        <AlertDialog key={name}>
+          <Button variant="secondary">{name}</Button>
+          <AlertDialog.Backdrop className={classNames.backdrop}>
+            <AlertDialog.Container className={classNames.container}>
+              <AlertDialog.Dialog className="sm:max-w-[400px]">
+                <AlertDialog.CloseTrigger />
+                <AlertDialog.Header>
+                  <AlertDialog.Icon status="accent">
+                    <Icon className="size-5" />
+                  </AlertDialog.Icon>
+                  <AlertDialog.Heading>{name} 动画</AlertDialog.Heading>
+                </AlertDialog.Header>
+                <AlertDialog.Body>
+                  <p className="mt-1">{description}</p>
+                </AlertDialog.Body>
+                <AlertDialog.Footer>
+                  <Button slot="close" variant="tertiary">
+                    关闭
+                  </Button>
+                  <Button slot="close">再试一次</Button>
+                </AlertDialog.Footer>
+              </AlertDialog.Dialog>
+            </AlertDialog.Container>
+          </AlertDialog.Backdrop>
+        </AlertDialog>
+      ))}
     </div>
   );
 }

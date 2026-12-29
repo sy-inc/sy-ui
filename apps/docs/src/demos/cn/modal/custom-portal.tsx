@@ -1,16 +1,10 @@
 "use client";
 
 import {Button, Modal} from "@sy-inc/react";
-import {useCallback, useRef, useState} from "react";
+import {useState} from "react";
 
 export function CustomPortal() {
-  const portalRef = useRef<HTMLDivElement>(null);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
-
-  const setPortalRef = useCallback((node: HTMLDivElement | null) => {
-    portalRef.current = node;
-    setPortalContainer(node);
-  }, []);
 
   return (
     <div className="flex flex-col gap-4">
@@ -24,7 +18,7 @@ export function CustomPortal() {
         </p>
       </div>
       <div
-        ref={setPortalRef}
+        ref={setPortalContainer}
         className="relative flex h-[380px] items-center justify-center overflow-hidden rounded bg-muted/20"
         // new stacking context
         style={{transform: "translate(0)"}}

@@ -1,6 +1,6 @@
 "use client";
 
-import type {UseOverlayStateProps, UseOverlayStateReturn} from "../../hooks/use-overlay-state";
+import type {UseOverlayStateReturn} from "../../hooks/use-overlay-state";
 import type {DOMRenderProps} from "../../utils/dom";
 import type {SurfaceVariants} from "../surface";
 import type {ModalVariants} from "@sy-inc/styles";
@@ -43,6 +43,8 @@ type ModalContext = {
 
 const ModalContext = createContext<ModalContext>({});
 
+const MODAL_CONTEXT_VALUE: ModalContext = {slots: modalVariants()};
+
 /* -------------------------------------------------------------------------------------------------
  * Modal Root
  * -----------------------------------------------------------------------------------------------*/
@@ -51,19 +53,11 @@ interface ModalRootProps extends ComponentPropsWithRef<typeof ModalTriggerPrimit
 }
 
 const ModalRoot = ({children, state, ...props}: ModalRootProps) => {
-  const modalContext = useMemo<ModalContext>(
-    () => ({placement: undefined, slots: modalVariants()}),
-    [],
-  );
-
-  const controlledProps = useMemo<UseOverlayStateProps>(
-    () => (state ? {isOpen: state.isOpen, onOpenChange: state.setOpen} : {}),
-    [state],
-  );
+  const controlledProps = state && {isOpen: state.isOpen, onOpenChange: state.setOpen};
 
   return (
-    <ModalContext value={modalContext}>
-      <ModalTriggerPrimitive data-slot="modal-root" {...mergeProps(props, controlledProps)}>
+    <ModalContext value={MODAL_CONTEXT_VALUE}>
+      <ModalTriggerPrimitive {...mergeProps(props, controlledProps)}>
         {children}
       </ModalTriggerPrimitive>
     </ModalContext>
@@ -317,7 +311,7 @@ const ModalHeading = ({children, className, ...props}: ModalHeadingProps) => {
 };
 
 /* -------------------------------------------------------------------------------------------------
- * AlertDialog Icon
+ * Modal Icon
  * -----------------------------------------------------------------------------------------------*/
 interface ModalIconProps<
   E extends keyof React.JSX.IntrinsicElements = "div",

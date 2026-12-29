@@ -28,7 +28,7 @@ import {DangerIcon, InfoIcon, SuccessIcon, WarningIcon} from "../icons";
 
 type AlertDialogPlacement = "auto" | "top" | "center" | "bottom";
 
-type AlertDialogStatus = "default" | "accent" | "success" | "warning" | "danger";
+type AlertDialogStatus = NonNullable<AlertDialogVariants["status"]>;
 
 const STATUS_ICONS = {
   accent: InfoIcon,
@@ -48,22 +48,17 @@ type AlertDialogContext = {
 
 const AlertDialogContext = createContext<AlertDialogContext>({});
 
+const ALERT_DIALOG_CONTEXT_VALUE: AlertDialogContext = {slots: alertDialogVariants()};
+
 /* -------------------------------------------------------------------------------------------------
  * AlertDialog Root
  * -----------------------------------------------------------------------------------------------*/
 interface AlertDialogRootProps extends ComponentPropsWithRef<typeof AlertDialogTriggerPrimitive> {}
 
 const AlertDialogRoot = ({children, ...props}: AlertDialogRootProps) => {
-  const alertDialogContext = useMemo<AlertDialogContext>(
-    () => ({placement: undefined, slots: alertDialogVariants()}),
-    [],
-  );
-
   return (
-    <AlertDialogContext value={alertDialogContext}>
-      <AlertDialogTriggerPrimitive data-slot="alert-dialog-root" {...props}>
-        {children}
-      </AlertDialogTriggerPrimitive>
+    <AlertDialogContext value={ALERT_DIALOG_CONTEXT_VALUE}>
+      <AlertDialogTriggerPrimitive {...props}>{children}</AlertDialogTriggerPrimitive>
     </AlertDialogContext>
   );
 };
@@ -374,5 +369,4 @@ export type {
   AlertDialogFooterProps,
   AlertDialogIconProps,
   AlertDialogCloseTriggerProps,
-  AlertDialogStatus,
 };

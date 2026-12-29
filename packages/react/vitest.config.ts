@@ -28,6 +28,7 @@ export default defineConfig({
       "react-stately/private/utils/number",
       "react-stately/useControlledState",
       "react-stately/useListData",
+      "react-stately/useOverlayTriggerState",
     ],
   },
   resolve: {

@@ -296,11 +296,6 @@
 .modal__header {
   @apply flex flex-col gap-3;
   @apply mb-0;
-
-  /* When header contains icon, use flex-col layout with gap */
-  & > .modal__icon {
-    @apply mb-0;
-  }
 }
 
 /**

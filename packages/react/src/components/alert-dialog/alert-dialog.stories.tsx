@@ -3,7 +3,7 @@
 import type {Meta} from "@storybook/react";
 
 import {Icon} from "@iconify/react";
-import React, {useCallback, useRef, useState} from "react";
+import React, {useState} from "react";
 
 import {useOverlayState} from "../../hooks/use-overlay-state";
 import {Button} from "../button";
@@ -662,10 +662,10 @@ export const CustomAnimations = () => {
       icon: "gravity-ui:sparkles",
       classNames: {
         backdrop: [
-          "data-[entering]:duration-400",
-          "data-[entering]:ease-[cubic-bezier(0.16,1,0.3,1)]",
-          "data-[exiting]:duration-200",
-          "data-[exiting]:ease-[cubic-bezier(0.7,0,0.84,0)]",
+          "data-[entering]:animation-duration-400",
+          "data-[entering]:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+          "data-[exiting]:animation-duration-200",
+          "data-[exiting]:[animation-timing-function:cubic-bezier(0.7,0,0.84,0)]",
         ].join(" "),
         container: [
           "data-[entering]:animate-in",
@@ -688,10 +688,10 @@ export const CustomAnimations = () => {
       icon: "gravity-ui:arrow-up-from-line",
       classNames: {
         backdrop: [
-          "data-[entering]:duration-500",
-          "data-[entering]:ease-[cubic-bezier(0.25,1,0.5,1)]",
-          "data-[exiting]:duration-200",
-          "data-[exiting]:ease-[cubic-bezier(0.5,0,0.75,0)]",
+          "data-[entering]:animation-duration-500",
+          "data-[entering]:[animation-timing-function:cubic-bezier(0.25,1,0.5,1)]",
+          "data-[exiting]:animation-duration-200",
+          "data-[exiting]:[animation-timing-function:cubic-bezier(0.5,0,0.75,0)]",
         ].join(" "),
         container: [
           "data-[entering]:animate-in",
@@ -743,13 +743,7 @@ export const CustomAnimations = () => {
 };
 
 export const CustomPortal = () => {
-  const portalRef = useRef<HTMLDivElement>(null);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
-
-  const setPortalRef = useCallback((node: HTMLDivElement | null) => {
-    portalRef.current = node;
-    setPortalContainer(node);
-  }, []);
 
   return (
     <div className="flex flex-col gap-4">
@@ -763,7 +757,7 @@ export const CustomPortal = () => {
         </p>
       </div>
       <div
-        ref={setPortalRef}
+        ref={setPortalContainer}
         className="relative flex h-[380px] items-center justify-center overflow-hidden rounded bg-muted/20"
         // new stacking context
         style={{transform: "translate(0)"}}

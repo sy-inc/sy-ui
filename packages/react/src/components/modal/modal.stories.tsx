@@ -1,9 +1,10 @@
 // Portions adapted from HeroUI v3.2.7 (Apache-2.0); modified for SY INC.
 // Copyright 2025 NextUI Inc.
 import type {Meta} from "@storybook/react";
+import type {CSSProperties} from "react";
 
 import {Icon} from "@iconify/react";
-import React, {useCallback, useRef, useState} from "react";
+import React, {useRef, useState} from "react";
 
 import {useOverlayState} from "../../hooks/use-overlay-state";
 import {Button} from "../button";
@@ -12,6 +13,7 @@ import {Label} from "../label";
 import {Radio} from "../radio";
 import {RadioGroup} from "../radio-group";
 import {Surface} from "../surface";
+import {Switch} from "../switch";
 import {TextField} from "../textfield";
 
 import {Modal} from "./index";
@@ -703,10 +705,10 @@ export const CustomAnimations = () => {
       icon: "gravity-ui:sparkles",
       classNames: {
         backdrop: [
-          "data-[entering]:duration-400",
-          "data-[entering]:ease-[cubic-bezier(0.16,1,0.3,1)]",
-          "data-[exiting]:duration-200",
-          "data-[exiting]:ease-[cubic-bezier(0.7,0,0.84,0)]",
+          "data-[entering]:animation-duration-400",
+          "data-[entering]:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+          "data-[exiting]:animation-duration-200",
+          "data-[exiting]:[animation-timing-function:cubic-bezier(0.7,0,0.84,0)]",
         ].join(" "),
         container: [
           "data-[entering]:animate-in",
@@ -729,10 +731,10 @@ export const CustomAnimations = () => {
       icon: "gravity-ui:arrow-up-from-line",
       classNames: {
         backdrop: [
-          "data-[entering]:duration-500",
-          "data-[entering]:ease-[cubic-bezier(0.25,1,0.5,1)]",
-          "data-[exiting]:duration-200",
-          "data-[exiting]:ease-[cubic-bezier(0.5,0,0.75,0)]",
+          "data-[entering]:animation-duration-500",
+          "data-[entering]:[animation-timing-function:cubic-bezier(0.25,1,0.5,1)]",
+          "data-[exiting]:animation-duration-200",
+          "data-[exiting]:[animation-timing-function:cubic-bezier(0.5,0,0.75,0)]",
         ].join(" "),
         container: [
           "data-[entering]:animate-in",
@@ -783,14 +785,109 @@ export const CustomAnimations = () => {
   );
 };
 
-export const CustomPortal = () => {
-  const portalRef = useRef<HTMLDivElement>(null);
-  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
+/** Offset from the centered dialog to the target. Undefined keeps the default exit. */
+const measureExitOffset = (
+  backdrop: HTMLElement | null,
+  target: HTMLElement | null,
+): CSSProperties | undefined => {
+  if (!backdrop || !target) return undefined;
+  const from = backdrop.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
 
-  const setPortalRef = useCallback((node: HTMLDivElement | null) => {
-    portalRef.current = node;
-    setPortalContainer(node);
-  }, []);
+  if (to.bottom < 0 || to.top > window.innerHeight) return undefined;
+
+  return {
+    "--exit-x": `${to.left + to.width / 2 - (from.left + from.width / 2)}px`,
+    "--exit-y": `${to.top + to.height / 2 - (from.top + from.height / 2)}px`,
+  } as CSSProperties;
+};
+
+export const ExitToElement = () => {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isTargetVisible, setIsTargetVisible] = useState(true);
+  const [exitOffset, setExitOffset] = useState<CSSProperties>();
+
+  const onOpenChange = (open: boolean) => {
+    if (!open) setExitOffset(measureExitOffset(backdropRef.current, targetRef.current));
+    setIsOpen(open);
+  };
+
+  return (
+    <div className="flex w-[min(80vw,640px)] flex-col items-start gap-40">
+      <style>{`
+        @keyframes modal-exit-to-element {
+          to {
+            opacity: 0;
+            transform: translate(var(--exit-x), var(--exit-y)) scale(0.3);
+          }
+        }
+      `}</style>
+      <Surface
+        ref={targetRef}
+        className={`rounded-2xl px-4 py-3 text-sm ${isTargetVisible ? "" : "-translate-y-[200vh]"}`}
+      >
+        Saved for later
+      </Surface>
+      <div className="flex items-center gap-4 self-center">
+        <Button variant="secondary" onPress={() => onOpenChange(true)}>
+          Open Modal
+        </Button>
+        <Switch isSelected={isTargetVisible} onChange={setIsTargetVisible}>
+          <Switch.Content>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            Target in viewport
+          </Switch.Content>
+        </Switch>
+      </div>
+      {/* Keep both durations equal: the scrim fades the dialog inside it. */}
+      <Modal.Backdrop
+        ref={backdropRef}
+        isOpen={isOpen}
+        style={exitOffset}
+        className={
+          exitOffset
+            ? "data-[exiting]:animation-duration-340 data-[exiting]:[animation-timing-function:ease-in]"
+            : undefined
+        }
+        onOpenChange={onOpenChange}
+      >
+        <Modal.Container
+          placement="center"
+          className={
+            exitOffset
+              ? "motion-safe:data-[exiting]:animate-[modal-exit-to-element_340ms_cubic-bezier(0.5,0,0.7,0.4)]"
+              : undefined
+          }
+        >
+          <Modal.Dialog className="sm:max-w-[360px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Exit to an element</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <p>
+                Closing shrinks this modal into the target. It uses the default exit when the target
+                is outside the viewport or reduced motion is on.
+              </p>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button className="w-full" slot="close">
+                Keep for later
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </div>
+  );
+};
+
+export const CustomPortal = () => {
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -804,7 +901,7 @@ export const CustomPortal = () => {
         </p>
       </div>
       <div
-        ref={setPortalRef}
+        ref={setPortalContainer}
         className="relative flex h-[380px] items-center justify-center overflow-hidden rounded bg-muted/20"
         // new stacking context
         style={{transform: "translate(0)"}}
