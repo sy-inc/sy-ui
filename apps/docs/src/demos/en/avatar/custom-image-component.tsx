@@ -1,3 +1,5 @@
+"use client";
+
 import {Avatar} from "@sy-inc/react";
 import Image from "next/image";
 

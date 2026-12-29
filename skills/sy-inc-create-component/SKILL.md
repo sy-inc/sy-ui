@@ -144,15 +144,12 @@ pnpm check:component-docs
 pnpm --filter @sy-inc/docs test:component-docs
 ```
 
-修改双语文档时，生成并检查两个语言版本；`pnpm build` 只构建 styles 和 React，不能替代这些检查：
+修改双语文档时，运行以下检查，每条命令同时覆盖中英文；`pnpm build` 只构建 styles 和 React，不能替代这些检查：
 
 ```bash
 pnpm typegen:docs
-pnpm typegen:docs-cn
 pnpm typecheck:docs
-pnpm typecheck:docs-cn
 pnpm build:docs
-pnpm build:docs-cn
 ```
 
 文档构建若因缺少项目外部环境变量停止，报告准确的环境阻塞和已通过的检查；不要把环境问题伪装成成功，也不要把真实的 MDX、类型或构建错误归因于环境。

@@ -296,7 +296,7 @@ calendar-year-picker
 
 ## Non-obvious Gotchas
 
-1. **`pnpm i` triggers builds** — The `postinstall` hook builds `@sy-inc/styles` and runs `typegen:docs` and `typegen:docs-cn`. If it fails, run `pnpm --filter @sy-inc/styles build` manually.
+1. **`pnpm i` generates docs types** — The `postinstall` hook runs `typegen:docs`, which covers both languages; it does not build any package. If it fails, run `pnpm typegen:docs` manually.
 
 2. **Build order matters** — `@sy-inc/styles` must build before `@sy-inc/react`. Running `pnpm build` from root handles this via Turbo's `^build` dependency.
 
