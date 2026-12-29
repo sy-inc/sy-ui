@@ -6,6 +6,17 @@ import {Countdown} from "@/components/countdown";
 const now = new Date("2026-09-05T00:00:00Z").getTime();
 const readTime = () =>
   screen.getByRole("timer").querySelector('[data-slot="countdown-accessible-text"]')!.textContent;
+const wheel = (digit: Element) => digit.querySelector<HTMLElement>(".rolling-number__wheel")!;
+const read = (element: Element, name: string) =>
+  Number((element as HTMLElement).style.getPropertyValue(`--rolling-number-${name}`));
+/** Where a digit's wheel stands. */
+const position = (digit: Element) => read(wheel(digit), "position");
+/** The glyph the wheel shows once it stands still. */
+const glyph = (digit: Element) =>
+  [...wheel(digit).children]
+    .filter((child) => read(child, "slot") === position(digit))
+    .map((child) => child.getAttribute("data-glyph"))
+    .join();
 
 describe("Countdown", () => {
   beforeEach(() => {
@@ -134,21 +145,43 @@ describe("Countdown", () => {
     }
   });
 
-  it("changes only affected digits and keeps glyphs bounded without animation events", () => {
-    render(<Countdown animation="none" endDate={now + 12_000} />);
-    const timer = screen.getByRole("timer");
-    const digits = timer.querySelectorAll('[data-slot="countdown-digit"]');
-    const unchanged = digits[6]!.firstElementChild;
+  it("rolls only the affected digits", () => {
+    render(<Countdown endDate={now + 12_000} />);
+    const digits = [
+      ...screen.getByRole("timer").querySelectorAll('[data-slot="countdown-digit"]'),
+    ].slice(6);
+    const tens = position(digits[0]!);
 
+    expect(digits.map(glyph)).toEqual(["1", "2"]);
     act(() => vi.advanceTimersByTime(1000));
-    expect(digits[6]!.firstElementChild).toBe(unchanged);
-    expect(digits[7]!.querySelector('[data-entering="true"]')).toHaveTextContent("1");
-    expect(digits[7]!.querySelector('[data-exiting="true"]')).toHaveTextContent("2");
+    expect(digits.map(glyph)).toEqual(["1", "1"]);
+    expect(position(digits[0]!)).toBe(tens);
+  });
+
+  it("wraps from 00:00:00 to 23:59:59 in one step per digit", () => {
+    render(<Countdown endDate={now + 86400_000} />);
+    const digits = [
+      ...screen.getByRole("timer").querySelectorAll('[data-slot="countdown-digit"]'),
+    ].slice(2);
+
+    expect(digits.map(position)).toEqual([0, 0, 0, 0, 0, 0]);
     act(() => vi.advanceTimersByTime(1000));
-    expect(readTime()).toBe("0 days, 0 hours, 0 minutes, 10 seconds");
-    for (const digit of timer.querySelectorAll('[data-slot="countdown-digit"]')) {
-      expect(digit.childElementCount).toBeLessThanOrEqual(2);
-    }
+    expect(digits.map((digit) => digit.querySelector("span")!.textContent)).toEqual([..."235959"]);
+    expect(digits.map((digit) => Math.abs(position(digit)))).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(digits.map(glyph)).toEqual([..."235959"]);
+  });
+
+  it("rolls a single step however far the clock jumps", () => {
+    render(<Countdown endDate={now + 15 * 3600_000} />);
+    const ones = screen.getByRole("timer").querySelectorAll('[data-slot="countdown-digit"]')[3]!;
+    const start = position(ones);
+
+    act(() => {
+      vi.setSystemTime(now + 11 * 3600_000);
+      fireEvent(document, new Event("visibilitychange"));
+    });
+    expect(Math.abs(position(ones) - start)).toBe(1);
+    expect(glyph(ones)).toBe("4");
   });
 
   it("cleans up scheduled ticks and visibility listeners on unmount", () => {
@@ -186,9 +219,12 @@ describe("Countdown", () => {
     expect(timer.querySelector('[data-slot="countdown-accessible-text"]')).toBeNull();
     expect(screen.getByTestId("separator")).toBeInTheDocument();
 
+    const minutes = [...segments[0]!.querySelectorAll('[data-slot="countdown-digit"]')];
+
+    expect(minutes.map(glyph)).toEqual(["0", "1"]);
     // 1h 1m 1s -> 1h 0m 59s, so only the minutes units digit rolls.
     act(() => vi.advanceTimersByTime(2000));
-    expect(segments[0]!.querySelector('[data-entering="true"]')).toHaveTextContent("0");
+    expect(minutes.map(glyph)).toEqual(["0", "0"]);
   });
 
   it("throws when a part is rendered outside its owner", () => {

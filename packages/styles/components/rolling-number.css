@@ -1,0 +1,82 @@
+/**
+ * Block: rolling-number - font size, weight and colour come from the surrounding text.
+ */
+.rolling-number {
+  @apply relative inline-flex items-baseline whitespace-nowrap tabular-nums;
+  direction: ltr;
+}
+
+.rolling-number__accessible-text {
+  @apply sr-only;
+}
+
+.rolling-number__symbol {
+  @apply select-none;
+  white-space: pre;
+}
+
+/**
+ * Element: digit - a window onto a wheel of glyphs.
+ * The character itself stays in flow to set the size and baseline.
+ */
+.rolling-number__digit {
+  @apply relative inline-flex items-center justify-center overflow-clip select-none;
+  min-width: 1ch;
+  line-height: 1.2;
+}
+
+.rolling-number__character {
+  @apply invisible;
+}
+
+/* Only the transform moves, so a roll runs on the compositor instead of the main thread. */
+.rolling-number__wheel {
+  @apply absolute inset-0;
+  transform: translateY(
+    calc(var(--rolling-number-position) * var(--rolling-number-direction, 1) * 100%)
+  );
+  transition: transform var(--rolling-number-duration, 900ms)
+    var(--rolling-number-easing, cubic-bezier(0.2, 0.7, 0.2, 1))
+    calc(var(--rolling-number-order) * var(--rolling-number-stagger, 60ms));
+  /* CRITICAL: motion-reduce must be AFTER transition for correct override specificity */
+  @apply motion-reduce:transition-none;
+
+  @starting-style {
+    transform: translateY(
+      calc(var(--rolling-number-from) * var(--rolling-number-direction, 1) * 100%)
+    );
+  }
+}
+
+.rolling-number__glyph {
+  @apply absolute inset-0 flex items-center justify-center;
+  transform: translateY(
+    calc(var(--rolling-number-slot) * var(--rolling-number-direction, 1) * -100%)
+  );
+
+  /* Generated content keeps passing digits out of the DOM text. */
+  &::before {
+    content: attr(data-glyph);
+  }
+}
+
+/**
+ * Modifier: boxed - one tile per digit. Sized in em so it scales with the text.
+ */
+.rolling-number--boxed {
+  gap: 0.12em;
+
+  .rolling-number__digit {
+    @apply bg-surface text-surface-foreground shadow-surface;
+    min-width: 1.5ch;
+    padding-block: 0.2em;
+    border-radius: min(0.25em, var(--radius-xl));
+  }
+}
+
+/**
+ * Modifier: plain
+ */
+.rolling-number--plain {
+  /* No styles as this is the default look */
+}

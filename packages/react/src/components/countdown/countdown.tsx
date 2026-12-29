@@ -3,27 +3,26 @@
 import type {CountdownVariants} from "@sy-inc/styles";
 import type {ComponentPropsWithRef, ReactNode} from "react";
 
+import {useEffectEvent} from "@react-aria/utils";
 import {countdownVariants} from "@sy-inc/styles";
 import {createContext, use, useEffect, useRef, useState} from "react";
 
 import {composeSlotClassName} from "../../utils/compose";
+import {RollingDigit} from "../rolling-number/rolling-digit";
 
 const units = ["days", "hours", "minutes", "seconds"] as const;
 
 type CountdownUnit = (typeof units)[number];
 type CountdownState = "invalid" | "pending" | "running" | "complete";
-type Slots = ReturnType<typeof countdownVariants>;
 
 interface CountdownContextValue {
   labels: Partial<Record<CountdownUnit, string>> | undefined;
-  slots: Slots;
-  state: CountdownState;
+  slots: ReturnType<typeof countdownVariants>;
   /** Null before the clock starts on the client, and for an invalid deadline. */
   values: Record<CountdownUnit, number> | null;
 }
 
 const CountdownContext = createContext<CountdownContextValue | null>(null);
-/* Segment publishes its unit so Value and Label need no prop of their own. */
 const CountdownUnitContext = createContext<CountdownUnit | null>(null);
 
 const useCountdown = (part: string) => {
@@ -42,41 +41,7 @@ const useCountdownUnit = (part: string) => {
   return unit;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Countdown Digit — internal. The two glyph layers are one animation, not a composition seam.
- * -----------------------------------------------------------------------------------------------*/
-function CountdownDigit({slots, value}: {value: string; slots: Slots}) {
-  const [digits, setDigits] = useState({current: value, previous: ""});
-
-  if (digits.current !== value) {
-    setDigits({current: value, previous: digits.current});
-  }
-
-  // Keep at most two glyphs. CSS hides the outgoing one even when animations are disabled.
-  // No timer or animationend event is needed to commit the new value.
-  return (
-    <span className={slots.digit()} data-slot="countdown-digit">
-      <span
-        key={digits.current}
-        className={slots.glyph()}
-        data-entering={digits.previous && digits.previous !== "–" ? "true" : undefined}
-        data-slot="countdown-glyph"
-      >
-        {digits.current}
-      </span>
-      {digits.previous && digits.previous !== "–" ? (
-        <span
-          key={`previous-${digits.current}`}
-          className={slots.glyph()}
-          data-exiting="true"
-          data-slot="countdown-glyph"
-        >
-          {digits.previous}
-        </span>
-      ) : null}
-    </span>
-  );
-}
+const PLACEHOLDER = "–";
 
 /* -------------------------------------------------------------------------------------------------
  * Countdown Root
@@ -99,7 +64,6 @@ interface CountdownRootProps
 }
 
 function CountdownRoot({
-  animation,
   children,
   className,
   completionContent,
@@ -113,21 +77,12 @@ function CountdownRoot({
   const valid = Number.isFinite(deadline);
   const [clock, setClock] = useState<{deadline: number; seconds: number} | null>(null);
   const completedDeadline = useRef<number | null>(null);
-  const onCompleteRef = useRef(onComplete);
-  const slots = countdownVariants({animation, size});
+  const complete = useEffectEvent(onComplete);
+  const slots = countdownVariants({size});
 
   useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
-
-  useEffect(() => {
-    if (!valid) {
-      completedDeadline.current = null;
-
-      return;
-    }
-
     if (completedDeadline.current !== deadline) completedDeadline.current = null;
+    if (!valid) return;
 
     let timeout: ReturnType<typeof setTimeout>;
 
@@ -141,7 +96,7 @@ function CountdownRoot({
       if (seconds === 0) {
         if (completedDeadline.current !== deadline) {
           completedDeadline.current = deadline;
-          onCompleteRef.current?.();
+          complete();
         }
 
         return;
@@ -160,7 +115,7 @@ function CountdownRoot({
     };
   }, [deadline, valid]);
 
-  const seconds = valid && clock?.deadline === deadline ? clock.seconds : null;
+  const seconds = clock?.deadline === deadline ? clock.seconds : null;
   const state: CountdownState = !valid
     ? "invalid"
     : seconds === null
@@ -179,7 +134,7 @@ function CountdownRoot({
         };
 
   return (
-    <CountdownContext value={{labels, slots, state, values}}>
+    <CountdownContext value={{labels, slots, values}}>
       <span
         aria-label="Countdown"
         aria-live="off"
@@ -205,7 +160,7 @@ function CountdownRoot({
 }
 
 /* -------------------------------------------------------------------------------------------------
- * Countdown AccessibleText — the only part screen readers announce.
+ * Countdown AccessibleText
  * -----------------------------------------------------------------------------------------------*/
 interface CountdownAccessibleTextProps extends ComponentPropsWithRef<"span"> {}
 
@@ -219,7 +174,9 @@ function CountdownAccessibleText({children, className, ...props}: CountdownAcces
       data-slot="countdown-accessible-text"
     >
       {children ??
-        units.map((unit) => `${values?.[unit] ?? "–"} ${labels?.[unit] ?? unit}`).join(", ")}
+        units
+          .map((unit) => `${values?.[unit] ?? PLACEHOLDER} ${labels?.[unit] ?? unit}`)
+          .join(", ")}
     </span>
   );
 }
@@ -255,7 +212,7 @@ function CountdownSegment({children, className, unit, ...props}: CountdownSegmen
 }
 
 /* -------------------------------------------------------------------------------------------------
- * Countdown Value — the rolling digits for the enclosing segment's unit.
+ * Countdown Value
  * -----------------------------------------------------------------------------------------------*/
 interface CountdownValueProps extends ComponentPropsWithRef<"span"> {}
 
@@ -271,18 +228,27 @@ function CountdownValue({children, className, ...props}: CountdownValueProps) {
       data-slot="countdown-value"
     >
       {children ??
-        String(values?.[unit] ?? "––")
+        String(values?.[unit] ?? PLACEHOLDER.repeat(2))
           .padStart(2, "0")
           .split("")
-          .map((digit, position, digits) => (
-            <CountdownDigit key={digits.length - position} slots={slots} value={digit} />
-          ))}
+          .map((character, index, {length}) => {
+            const key = length - index;
+            const digitProps = {className: slots.digit(), "data-slot": "countdown-digit"};
+
+            return values ? (
+              <RollingDigit key={key} {...digitProps} digit={Number(character)} />
+            ) : (
+              <span key={key} {...digitProps}>
+                {character}
+              </span>
+            );
+          })}
     </span>
   );
 }
 
 /* -------------------------------------------------------------------------------------------------
- * Countdown Label — the unit caption. Defaults to the Root `labels` entry, then the unit name.
+ * Countdown Label
  * -----------------------------------------------------------------------------------------------*/
 interface CountdownLabelProps extends ComponentPropsWithRef<"span"> {}
 

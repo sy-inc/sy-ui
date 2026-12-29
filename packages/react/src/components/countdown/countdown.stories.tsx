@@ -13,7 +13,6 @@ const meta = {
   parameters: {layout: "centered"},
   argTypes: {
     size: {control: "select", options: ["sm", "md", "lg"]},
-    animation: {control: "select", options: ["slide", "none"]},
     endDate: {control: false},
   },
 } satisfies Meta<typeof Countdown>;
@@ -46,10 +45,6 @@ function SizesExample() {
 }
 
 export const Sizes: Story = {args: {endDate: 0}, render: () => <SizesExample />};
-export const WithoutAnimation: Story = {
-  args: {endDate: 0, animation: "none"},
-  render: (args) => <SevenDaysExample {...args} />,
-};
 export const ChineseLabels: Story = {
   args: {
     endDate: 0,

@@ -28,9 +28,28 @@ For a shared event, supply its fixed deadline from your data instead. Numeric de
 
 ## Anatomy
 
-`Countdown` (also available as `Countdown.Root` or the named `CountdownRoot`) renders a `span` with timer semantics. It displays days, hours, minutes, and seconds in stable groups, even when days reach zero. Each number has at least two digits; days can grow beyond two digits. A day means 24 elapsed hours, not a calendar-day boundary.
+`Countdown` (also available as `Countdown.Root` or the named `CountdownRoot`) renders a `span` with timer semantics. By default it displays days, hours, minutes, and seconds in stable groups, even when days reach zero. Each number has at least two digits; days can grow beyond two digits. A day means 24 elapsed hours, not a calendar-day boundary.
 
-The unit and digit elements are internal implementation details with public styling slots. No context or additional public part is needed. Compose a label, Card, Surface, or Button around the countdown using existing components.
+Pass `children` to pick units, reorder them, or add separators:
+
+```tsx
+<Countdown aria-label="Time remaining" endDate={endDate}>
+  <Countdown.AccessibleText />
+  <Countdown.Segment unit="hours">
+    <Countdown.Value />
+    <Countdown.Label>hr</Countdown.Label>
+  </Countdown.Segment>
+  <span aria-hidden="true">:</span>
+  <Countdown.Segment unit="minutes" />
+</Countdown>
+```
+
+- `Countdown.AccessibleText` - The remaining time for screen readers. Always include it: segments are hidden from assistive technology.
+- `Countdown.Segment` - One unit, set with the required `unit` prop. Without `children` it renders `Value` and `Label`.
+- `Countdown.Value` - The rolling digits. Must be inside a `Segment`.
+- `Countdown.Label` - The unit label. Must be inside a `Segment`; defaults to the matching `labels` entry.
+
+Each part accepts native `span` attributes and `ref`.
 
 ## Props
 
@@ -38,14 +57,14 @@ The unit and digit elements are internal implementation details with public styl
 | --- | --- | --- | --- |
 | `endDate` | `Date \| string \| number` | Required | Absolute deadline. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Digit size and spacing. |
-| `animation` | `"slide" \| "none"` | `"slide"` | Vertical digit transition. |
 | `labels` | `Partial<Record<"days" \| "hours" \| "minutes" \| "seconds", string>>` | English unit names | Visible and accessible unit labels. |
-| `completionContent` | `ReactNode` | — | Replaces the four zero groups after completion. Use inline content inside the root span. |
+| `children` | `ReactNode` | All four units | Custom composition of the parts. |
+| `completionContent` | `ReactNode` | — | Replaces the countdown content after completion. Use inline content inside the root span. |
 | `onComplete` | `() => void` | — | Called once for the active deadline, including a deadline already expired on mount. Changing the deadline starts a new cycle. |
 | `className` | `string` | — | Root styles. |
 | `ref` | `Ref<HTMLSpanElement>` | — | Root element. |
 
-Native span attributes, including `aria-label`, `aria-labelledby`, and `dir`, are supported. Exported types are `CountdownProps`, `CountdownRootProps`, and `CountdownVariants`; styles are exported as `countdownVariants` from both `@sy-inc/react` and `@sy-inc/styles`. The component is also available from `@sy-inc/react/countdown`.
+Native span attributes, including `aria-label`, `aria-labelledby`, and `dir`, are supported. Exported types are `CountdownProps`, `CountdownRootProps`, `CountdownAccessibleTextProps`, `CountdownSegmentProps`, `CountdownValueProps`, `CountdownLabelProps`, `CountdownUnit`, `CountdownState`, and `CountdownVariants`; styles are exported as `countdownVariants` from both `@sy-inc/react` and `@sy-inc/styles`. The component is also available from `@sy-inc/react/countdown`.
 
 ## Timing and completion
 
@@ -60,11 +79,10 @@ An invalid deadline displays dashes and `data-state="invalid"`, without calling 
   aria-label="倒计时"
   endDate="2027-01-01T00:00:00Z"
   labels={{days: "天", hours: "时", minutes: "分", seconds: "秒"}}
-  animation="none"
 />
 ```
 
-Only changing digits animate. CSS moves fully opaque digits with a slow start, rapid midpoint, and slow finish; React holds at most two glyphs per digit. There is no animation-library dependency. `prefers-reduced-motion: reduce` disables motion while preserving timing and callbacks. `--countdown-duration` is a local CSS customization point, defaulting to `1s`. The local `--countdown-easing` variable defaults to `cubic-bezier(1, 0, 0, 1)`.
+Only changing digits animate. `prefers-reduced-motion: reduce` disables motion while preserving timing and callbacks. Set `--rolling-number-duration` (default `1s`) and `--rolling-number-easing` (default `cubic-bezier(1, 0, 0, 1)`) on the component to adjust the motion; a duration of `0s` turns it off.
 
 ## Accessibility
 
@@ -74,4 +92,4 @@ To announce completion, use `onComplete` to update a separate, persistent `role=
 
 ## Styling reference
 
-Stable `data-slot` values are `countdown`, `countdown-accessible-text`, `countdown-segment`, `countdown-value`, `countdown-digit`, `countdown-glyph`, and `countdown-label`. Segments expose `data-unit="days | hours | minutes | seconds"`. The root exposes `data-state="pending | running | complete | invalid"`.
+Stable `data-slot` values are `countdown`, `countdown-accessible-text`, `countdown-segment`, `countdown-value`, `countdown-digit`, and `countdown-label`. Segments expose `data-unit="days | hours | minutes | seconds"`. The root exposes `data-state="pending | running | complete | invalid"`.

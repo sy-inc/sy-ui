@@ -1,0 +1,149 @@
+---
+title: RollingNumber
+description: Rolls each digit to its new value when a number changes, for counts, balances, amounts, and any other number.
+links:
+  source: rolling-number/rolling-number.tsx
+  styles: rolling-number.css
+  storybook: Components/RollingNumber
+---
+
+## Usage
+
+```tsx
+import {RollingNumber} from "@sy-inc/react";
+```
+
+<ComponentPreview name="rolling-number-default" />
+
+Only the digits that change roll, and going from 9 to 10 moves the last digit by a single step. If the value changes mid-roll, the digits continue from where they are.
+
+Font size, weight, and color come from the surrounding text, so it can sit inside a sentence. For a deadline, use [Countdown](/docs/react/components/countdown).
+
+## Anatomy
+
+```tsx
+import {RollingNumber} from "@sy-inc/react";
+
+export default () => (
+  <RollingNumber value={1289.5}>
+    {(part) => (part.type === "digit" ? <RollingNumber.Digit /> : <RollingNumber.Symbol />)}
+  </RollingNumber>
+);
+```
+
+`children` is optional. Without it, the number renders with the default structure above.
+
+## Examples
+
+### Variants
+
+`plain` shows only the digits; `boxed` puts each digit in its own tile. Tiles are sized in `em`, so they scale with the text.
+
+<ComponentPreview name="rolling-number-variants" />
+
+### Number format
+
+`formatOptions` is passed to `Intl.NumberFormat`. Separators and numerals come from the nearest `I18nProvider`. Use `minimumIntegerDigits` for a fixed number of digits.
+
+<ComponentPreview name="rolling-number-format" />
+
+### Roll on first appearance
+
+By default the number rolls only when its value changes. With `animateOnMount` it also rolls into place when it first appears, from left to right.
+
+<ComponentPreview name="rolling-number-animate-on-mount" />
+
+### Custom parts
+
+`children` is called once per character. Use `part.source` to tell integers, fractions, and currency symbols apart, and style each through `className`.
+
+<ComponentPreview name="rolling-number-custom-parts" />
+
+### Pace and direction
+
+Motion is controlled by CSS variables, set on the component or on any ancestor.
+
+<ComponentPreview name="rolling-number-motion" />
+
+## Styling
+
+### Global CSS
+
+Use the `@layer components` directive to customize the component classes. [Learn more](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes).
+
+```css
+@layer components {
+  .rolling-number--boxed .rolling-number__digit {
+    @apply rounded-full bg-accent text-accent-foreground;
+  }
+}
+```
+
+## Styling reference
+
+### CSS classes
+
+[View source styles](https://github.com/sy-inc/sy-inc/blob/v3/packages/styles/components/rolling-number.css).
+
+- `.rolling-number` - Root element
+- `.rolling-number--plain` - Digits only (default)
+- `.rolling-number--boxed` - One tile per digit
+- `.rolling-number__digit` - The window onto a single digit
+- `.rolling-number__symbol` - Separators, signs, currency, and units
+- `.rolling-number__accessible-text` - The full number read by screen readers
+
+### CSS variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--rolling-number-duration` | `900ms` | Length of a roll |
+| `--rolling-number-easing` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Easing curve |
+| `--rolling-number-stagger` | `60ms` | Delay between neighboring digits on first appearance |
+| `--rolling-number-direction` | `1` | `1` rolls down when the value grows and up when it shrinks; `-1` is the reverse |
+
+### Data attributes
+
+`RollingNumber.Digit` and `RollingNumber.Symbol` expose `data-source`, one of the `Intl.NumberFormat` part types such as `integer`, `fraction`, `group`, `decimal`, or `currency`.
+
+Stable `data-slot` values are `rolling-number`, `rolling-number-accessible-text`, `rolling-number-digit`, and `rolling-number-symbol`.
+
+## Accessibility
+
+Screen readers get the final number once, as a whole; the rolling digits are hidden from assistive technology. Changes are not announced. To announce one, update a `role="status"` region of your own.
+
+With reduced motion turned on, the new number shows at once.
+
+## Browser support
+
+Rolling on first appearance needs CSS `@starting-style`; without it, the number rolls only when its value changes.
+
+## API reference
+
+### RollingNumber
+
+Also available as `RollingNumber.Root`. Accepts native `span` attributes and `ref`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | Required | The number to show |
+| `formatOptions` | `Intl.NumberFormatOptions` | - | Number format |
+| `animateOnMount` | `boolean` | `false` | Whether to roll on first appearance |
+| `variant` | `"plain" \| "boxed"` | `"plain"` | Visual style |
+| `children` | `(part: RollingNumberPart) => ReactNode` | - | Renders each character |
+| `className` | `string` | - | Custom CSS classes |
+
+### RollingNumberPart
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` | `"digit" \| "symbol"` | Render digits with `RollingNumber.Digit` and the rest with `RollingNumber.Symbol` |
+| `value` | `string` | The character as formatted for the locale |
+| `source` | `Intl.NumberFormatPart["type"]` | Where the character comes from, such as `integer`, `fraction`, or `currency` |
+
+### RollingNumber.Digit
+
+A single rolling digit. Must be rendered inside `RollingNumber`. Accepts native `span` attributes except `children`.
+
+### RollingNumber.Symbol
+
+A character that does not roll. Must be rendered inside `RollingNumber`. Accepts native `span` attributes; pass `children` to replace what it shows, such as an icon instead of a currency code.

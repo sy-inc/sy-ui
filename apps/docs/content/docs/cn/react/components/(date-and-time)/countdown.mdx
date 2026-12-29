@@ -28,9 +28,28 @@ export default function SevenDays() {
 
 ## 结构
 
-`Countdown`（也可使用 `Countdown.Root` 或具名导出的 `CountdownRoot`）渲染带计时器语义的 `span`。始终显示天、时、分、秒四组，即使天数归零也不移除分组。每组至少显示两位数字，天数支持超过两位。一天表示经过 24 小时，不按自然日边界计算。
+`Countdown`（也可使用 `Countdown.Root` 或具名导出的 `CountdownRoot`）渲染带计时器语义的 `span`。默认显示天、时、分、秒四组，即使天数归零也不移除分组。每组至少显示两位数字，天数支持超过两位。一天表示经过 24 小时，不按自然日边界计算。
 
-时间分组和数字是内部实现，通过公开样式 slot 自定义，无需 context 或额外公开子组件。标签、Card、Surface 或 Button 使用现有组件在外层组合。
+传入 `children` 可以选择单位、调整顺序或添加分隔符：
+
+```tsx
+<Countdown aria-label="剩余时间" endDate={endDate}>
+  <Countdown.AccessibleText />
+  <Countdown.Segment unit="hours">
+    <Countdown.Value />
+    <Countdown.Label>时</Countdown.Label>
+  </Countdown.Segment>
+  <span aria-hidden="true">:</span>
+  <Countdown.Segment unit="minutes" />
+</Countdown>
+```
+
+- `Countdown.AccessibleText` - 供读屏朗读的剩余时间。分组对辅助技术隐藏，因此自定义组合时必须保留它。
+- `Countdown.Segment` - 一个时间单位，通过必填的 `unit` 指定。省略 `children` 时渲染 `Value` 和 `Label`。
+- `Countdown.Value` - 滚动的数字，只能放在 `Segment` 内。
+- `Countdown.Label` - 单位标签，只能放在 `Segment` 内，默认取 `labels` 中对应的文字。
+
+各子组件都支持原生 `span` 属性与 `ref`。
 
 ## 属性
 
@@ -38,14 +57,14 @@ export default function SevenDays() {
 | --- | --- | --- | --- |
 | `endDate` | `Date \| string \| number` | 必填 | 绝对截止时间。 |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | 数字大小与间距。 |
-| `animation` | `"slide" \| "none"` | `"slide"` | 数字纵向切换动画。 |
 | `labels` | `Partial<Record<"days" \| "hours" \| "minutes" \| "seconds", string>>` | 英文单位名称 | 视觉与无障碍文本共用的单位标签。 |
-| `completionContent` | `ReactNode` | — | 完成后替换四组零值；内容应适合放在 span 内。 |
+| `children` | `ReactNode` | 全部四个单位 | 自定义子组件的组合。 |
+| `completionContent` | `ReactNode` | — | 完成后替换倒计时内容；内容应适合放在 span 内。 |
 | `onComplete` | `() => void` | — | 当前截止时间完成时调用一次；挂载时已过期也会调用。改变截止时间开启新一轮。 |
 | `className` | `string` | — | 根节点样式。 |
 | `ref` | `Ref<HTMLSpanElement>` | — | 根节点引用。 |
 
-支持原生 span 属性，包括 `aria-label`、`aria-labelledby` 和 `dir`。导出类型为 `CountdownProps`、`CountdownRootProps` 与 `CountdownVariants`；`countdownVariants` 可从 `@sy-inc/react` 或 `@sy-inc/styles` 导入。组件也可从 `@sy-inc/react/countdown` 导入。
+支持原生 span 属性，包括 `aria-label`、`aria-labelledby` 和 `dir`。导出类型为 `CountdownProps`、`CountdownRootProps`、`CountdownAccessibleTextProps`、`CountdownSegmentProps`、`CountdownValueProps`、`CountdownLabelProps`、`CountdownUnit`、`CountdownState` 与 `CountdownVariants`；`countdownVariants` 可从 `@sy-inc/react` 或 `@sy-inc/styles` 导入。组件也可从 `@sy-inc/react/countdown` 导入。
 
 ## 计时与完成
 
@@ -60,11 +79,10 @@ export default function SevenDays() {
   aria-label="倒计时"
   endDate="2027-01-01T00:00:00Z"
   labels={{days: "天", hours: "时", minutes: "分", seconds: "秒"}}
-  animation="none"
 />
 ```
 
-只有发生变化的数字播放动画。CSS 让不透明的数字缓慢起步、中段快速滚动、末尾缓慢停下，React 为每位最多保留两个字符，不依赖动画库。`prefers-reduced-motion: reduce` 会关闭动效，计时与完成回调继续正常工作。局部 CSS 变量 `--countdown-duration` 可调整动画时长，默认 `1s`。局部变量 `--countdown-easing` 默认使用 `cubic-bezier(1, 0, 0, 1)`。
+只有发生变化的数字播放动画。`prefers-reduced-motion: reduce` 会关闭动效，计时与完成回调继续正常工作。在组件上设置 `--rolling-number-duration`（默认 `1s`）和 `--rolling-number-easing`（默认 `cubic-bezier(1, 0, 0, 1)`）可调整动效，时长设为 `0s` 即关闭。
 
 ## 无障碍
 
@@ -74,4 +92,4 @@ export default function SevenDays() {
 
 ## 样式参考
 
-稳定的 `data-slot` 包括 `countdown`、`countdown-accessible-text`、`countdown-segment`、`countdown-value`、`countdown-digit`、`countdown-glyph` 和 `countdown-label`。分组暴露 `data-unit="days | hours | minutes | seconds"`，根节点暴露 `data-state="pending | running | complete | invalid"`。
+稳定的 `data-slot` 包括 `countdown`、`countdown-accessible-text`、`countdown-segment`、`countdown-value`、`countdown-digit` 和 `countdown-label`。分组暴露 `data-unit="days | hours | minutes | seconds"`，根节点暴露 `data-state="pending | running | complete | invalid"`。

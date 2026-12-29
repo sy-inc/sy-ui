@@ -38,6 +38,7 @@
     "(data-display)/item-card-group",
     "(data-display)/kpi",
     "(data-display)/kpi-group",
+    "(data-display)/rolling-number",
     "(buttons)/close-button",
     "(colors)/color-area",
     "(colors)/color-field",

@@ -8,7 +8,7 @@ describe("Countdown SSR", () => {
 
     expect(html).toContain('data-state="pending"');
     expect(html).toContain('role="timer"');
-    expect(html).toContain("––"[0]);
+    expect(html).toContain("–");
   });
 
   it("renders invalid deadlines without hydration mismatches", async () => {

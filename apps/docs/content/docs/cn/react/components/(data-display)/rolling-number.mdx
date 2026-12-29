@@ -1,0 +1,149 @@
+---
+title: RollingNumber 滚动数字
+description: 数字变化时逐位滚动到新值，可用于次数、余额、金额等任意数字。
+links:
+  source: rolling-number/rolling-number.tsx
+  styles: rolling-number.css
+  storybook: Components/RollingNumber
+---
+
+## 用法
+
+```tsx
+import {RollingNumber} from "@sy-inc/react";
+```
+
+<ComponentPreview name="rolling-number-default" />
+
+只有发生变化的数位会滚动，9 到 10 时个位只走一格。滚动途中再次改值，会从当前位置继续。
+
+字号、字重和颜色跟随外层文字，可以直接放在句子里。倒计时请使用 [Countdown](/docs/react/components/countdown)。
+
+## 组件结构
+
+```tsx
+import {RollingNumber} from "@sy-inc/react";
+
+export default () => (
+  <RollingNumber value={1289.5}>
+    {(part) => (part.type === "digit" ? <RollingNumber.Digit /> : <RollingNumber.Symbol />)}
+  </RollingNumber>
+);
+```
+
+`children` 可以省略，省略时按上面的默认结构渲染。
+
+## 示例
+
+### 外观
+
+`plain` 只有数字，`boxed` 每个数字一格。格子尺寸使用 `em`，随字号缩放。
+
+<ComponentPreview name="rolling-number-variants" />
+
+### 数字格式
+
+`formatOptions` 传给 `Intl.NumberFormat`，千分位、小数点和数字字形取自最近的 `I18nProvider`。需要固定位数时使用 `minimumIntegerDigits`。
+
+<ComponentPreview name="rolling-number-format" />
+
+### 首次出现时滚动
+
+默认只在值变化时滚动。设置 `animateOnMount` 后，首次出现也会从左到右依次滚到位。
+
+<ComponentPreview name="rolling-number-animate-on-mount" />
+
+### 自定义每个字符
+
+`children` 会对每个字符调用一次。用 `part.source` 区分整数、小数、货币符号等来源，再通过 `className` 设置样式。
+
+<ComponentPreview name="rolling-number-custom-parts" />
+
+### 速度与方向
+
+滚动参数是 CSS 变量，可以写在组件上，也可以写在任意外层元素上。
+
+<ComponentPreview name="rolling-number-motion" />
+
+## 自定义样式
+
+### 全局 CSS
+
+可使用 `@layer components` 指令自定义组件类。[了解更多](https://tailwindcss.com/docs/adding-custom-styles#adding-component-classes)。
+
+```css
+@layer components {
+  .rolling-number--boxed .rolling-number__digit {
+    @apply rounded-full bg-accent text-accent-foreground;
+  }
+}
+```
+
+## 样式参考
+
+### CSS 类
+
+[查看源码样式](https://github.com/sy-inc/sy-inc/blob/v3/packages/styles/components/rolling-number.css)。
+
+- `.rolling-number` - 根节点
+- `.rolling-number--plain` - 只有数字（默认）
+- `.rolling-number--boxed` - 每个数字一格
+- `.rolling-number__digit` - 单个数字的窗口
+- `.rolling-number__symbol` - 分隔符、正负号、货币与单位
+- `.rolling-number__accessible-text` - 供读屏朗读的完整数字
+
+### CSS 变量
+
+| 变量 | 默认值 | 描述 |
+| --- | --- | --- |
+| `--rolling-number-duration` | `900ms` | 滚动时长 |
+| `--rolling-number-easing` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | 缓动曲线 |
+| `--rolling-number-stagger` | `60ms` | 首次出现时，相邻数字之间的延迟 |
+| `--rolling-number-direction` | `1` | `1` 表示变大时向下滚、变小时向上滚，`-1` 相反 |
+
+### 数据属性
+
+`RollingNumber.Digit` 与 `RollingNumber.Symbol` 带有 `data-source`，取值为 `integer`、`fraction`、`group`、`decimal`、`currency` 等 `Intl.NumberFormat` 的分段类型。
+
+稳定的 `data-slot` 为 `rolling-number`、`rolling-number-accessible-text`、`rolling-number-digit` 与 `rolling-number-symbol`。
+
+## 无障碍
+
+读屏只读取一份完整的最终数字，逐位滚动的部分对辅助技术隐藏。数值变化不会主动播报，需要播报时请自行更新一个 `role="status"` 区域。
+
+开启“减少动态效果”后，数字直接显示为新值。
+
+## 浏览器支持
+
+首次出现时的滚动依赖 CSS `@starting-style`，不支持的浏览器只在值变化时滚动。
+
+## API 参考
+
+### RollingNumber
+
+也可写作 `RollingNumber.Root`。支持原生 `span` 属性与 `ref`。
+
+| Prop | 类型 | 默认值 | 描述 |
+| --- | --- | --- | --- |
+| `value` | `number` | 必填 | 要显示的数字 |
+| `formatOptions` | `Intl.NumberFormatOptions` | - | 数字格式 |
+| `animateOnMount` | `boolean` | `false` | 首次出现时是否滚动 |
+| `variant` | `"plain" \| "boxed"` | `"plain"` | 外观 |
+| `children` | `(part: RollingNumberPart) => ReactNode` | - | 自定义每个字符的渲染 |
+| `className` | `string` | - | 自定义 CSS 类 |
+
+### RollingNumberPart
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| `type` | `"digit" \| "symbol"` | 数字使用 `RollingNumber.Digit`，其余使用 `RollingNumber.Symbol` |
+| `value` | `string` | 按 locale 格式化后的字符 |
+| `source` | `Intl.NumberFormatPart["type"]` | 字符来源，例如 `integer`、`fraction`、`currency` |
+
+### RollingNumber.Digit
+
+单个滚动的数字，只能在 `RollingNumber` 内使用。支持除 `children` 外的原生 `span` 属性。
+
+### RollingNumber.Symbol
+
+不滚动的字符，只能在 `RollingNumber` 内使用。支持原生 `span` 属性，传入 `children` 可替换显示内容，例如把货币代码换成图标。

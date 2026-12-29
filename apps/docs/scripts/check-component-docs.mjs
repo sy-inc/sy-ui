@@ -44,6 +44,7 @@ export const REQUIRED_COMPONENT_DOCS = [
   "image-preview",
   "image-field",
   "content-toc",
+  "rolling-number",
 ];
 
 const LANGUAGES = ["en", "cn"];

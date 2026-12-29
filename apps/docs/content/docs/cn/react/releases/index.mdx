@@ -9,6 +9,12 @@ description: SY INC v3 的所有更新与变更，包含新功能、修复以及
 
 ## 未发布
 
+### Countdown 改用 RollingNumber
+
+Countdown 的数字改用新组件 RollingNumber 的滚轮。`animation` 属性已移除，`--countdown-duration` 与 `--countdown-easing` 改名，glyph 钩子不再存在。
+
+[阅读发布说明 →](/docs/react/releases/countdown-rolling-number)
+
 ### Drawer 重构
 
 Drawer 改为基于原 Sheet 的实现，新增 snap points、嵌套 Drawer 与非模态模式。现有 Drawer 代码可以继续使用；默认视觉设计和部分 CSS 钩子有变化，`Sheet` 已移除。

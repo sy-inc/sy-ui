@@ -2240,6 +2240,32 @@ export const demos: Record<string, DemoItem> = {
     file: "en/rating/product-review.tsx",
   },
 
+  // RollingNumber Demo
+  "rolling-number-default": {
+    loader: () => import("./rolling-number/default").then((m) => m.Default),
+    file: "en/rolling-number/default.tsx",
+  },
+  "rolling-number-variants": {
+    loader: () => import("./rolling-number/variants").then((m) => m.Variants),
+    file: "en/rolling-number/variants.tsx",
+  },
+  "rolling-number-format": {
+    loader: () => import("./rolling-number/format").then((m) => m.Format),
+    file: "en/rolling-number/format.tsx",
+  },
+  "rolling-number-animate-on-mount": {
+    loader: () => import("./rolling-number/animate-on-mount").then((m) => m.AnimateOnMount),
+    file: "en/rolling-number/animate-on-mount.tsx",
+  },
+  "rolling-number-custom-parts": {
+    loader: () => import("./rolling-number/custom-parts").then((m) => m.CustomParts),
+    file: "en/rolling-number/custom-parts.tsx",
+  },
+  "rolling-number-motion": {
+    loader: () => import("./rolling-number/motion").then((m) => m.Motion),
+    file: "en/rolling-number/motion.tsx",
+  },
+
   // ScrollShadow Demo
   "scroll-shadow-default": {
     loader: () => import("./scroll-shadow/default").then((m) => m.default),

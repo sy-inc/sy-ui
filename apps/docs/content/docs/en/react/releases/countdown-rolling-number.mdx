@@ -1,0 +1,22 @@
+---
+title: Countdown on RollingNumber
+description: Countdown digits now roll on the new RollingNumber wheel. The animation prop, two CSS variables, and the glyph hooks are replaced or removed.
+---
+
+<Callout type="info">
+  **Unreleased.** These changes ship in the next `@sy-inc/react` and `@sy-inc/styles` release after
+  `0.2.13`.
+</Callout>
+
+[RollingNumber](/docs/react/components/rolling-number) is a new component that rolls each digit to its new value. [Countdown](/docs/react/components/countdown) now uses the same wheel, so its motion is controlled by the same CSS variables. Timing, completion, labels, and the default look are unchanged.
+
+## Breaking changes
+
+| Before | Now |
+| --- | --- |
+| `animation="none"` | Set `--rolling-number-duration: 0s` on the component |
+| `animation="slide"` | Remove it; this is the default |
+| `--countdown-duration` | `--rolling-number-duration` |
+| `--countdown-easing` | `--rolling-number-easing` |
+| `.countdown--slide`, `.countdown--none` | Removed |
+| `.countdown__glyph`, `data-slot="countdown-glyph"` | Removed; style `.countdown__digit` or `data-slot="countdown-digit"` |

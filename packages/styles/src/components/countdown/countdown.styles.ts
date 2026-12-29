@@ -3,19 +3,17 @@ import type {VariantProps} from "tailwind-variants";
 import {tv} from "tailwind-variants";
 
 export const countdownVariants = tv({
-  defaultVariants: {animation: "slide", size: "md"},
+  defaultVariants: {size: "md"},
   slots: {
-    base: "countdown",
     accessibleText: "countdown__accessible-text",
+    base: "countdown",
+    digit: "rolling-number__digit countdown__digit",
+    label: "countdown__label",
     segment: "countdown__segment",
     value: "countdown__value",
-    digit: "countdown__digit",
-    glyph: "countdown__glyph",
-    label: "countdown__label",
   },
   variants: {
-    animation: {slide: {base: "countdown--slide"}, none: {base: "countdown--none"}},
-    size: {sm: {base: "countdown--sm"}, md: {base: "countdown--md"}, lg: {base: "countdown--lg"}},
+    size: {lg: {base: "countdown--lg"}, md: {base: "countdown--md"}, sm: {base: "countdown--sm"}},
   },
 });
 

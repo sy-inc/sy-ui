@@ -88,6 +88,7 @@ export * from "./rating/rating.styles";
 export * from "./range-calendar/range-calendar.styles";
 export * from "./resizable/resizable.styles";
 export * from "./rich-text-editor/rich-text-editor.styles";
+export * from "./rolling-number/rolling-number.styles";
 export * from "./scroll-shadow/scroll-shadow.styles";
 export * from "./search-field/search-field.styles";
 export * from "./segment/segment.styles";
