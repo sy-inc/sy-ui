@@ -22,10 +22,9 @@ import {dom} from "../../utils/dom";
 import {IconChevronDown} from "../icons";
 import {SurfaceContext} from "../surface";
 
-const AccordionContext = createContext<{
-  slots?: ReturnType<typeof accordionVariants>;
-  hideSeparator?: boolean;
-}>({});
+const slots = accordionVariants();
+
+const HideSeparatorContext = createContext(false);
 
 const DEFAULT_SURFACE_CONTEXT = {variant: "default" as const};
 
@@ -38,38 +37,28 @@ interface AccordionRootProps
 }
 
 const AccordionRoot = ({
-  children,
   className,
   hideSeparator = false,
   variant,
   ...props
 }: AccordionRootProps) => {
-  const slots = React.useMemo(() => accordionVariants({variant}), [variant]);
-
   const content = (
     <DisclosureGroup
-      className={composeTwRenderProps(className, slots.base())}
+      className={composeTwRenderProps(className, accordionVariants({variant}).base())}
       data-slot="accordion"
       {...props}
-    >
-      {children}
-    </DisclosureGroup>
-  );
-
-  const accordionContextValue = React.useMemo(
-    () => ({slots, hideSeparator}),
-    [slots, hideSeparator],
+    />
   );
 
   return (
-    <AccordionContext value={accordionContextValue}>
+    <HideSeparatorContext value={hideSeparator}>
       {variant === "surface" ? (
         // Allows inner components to apply "on-surface" colors for proper contrast
         <SurfaceContext value={DEFAULT_SURFACE_CONTEXT}>{content}</SurfaceContext>
       ) : (
         content
       )}
-    </AccordionContext>
+    </HideSeparatorContext>
   );
 };
 
@@ -79,17 +68,15 @@ const AccordionRoot = ({
 interface AccordionItemProps extends ComponentPropsWithRef<typeof Disclosure> {}
 
 const AccordionItem = ({className, ...props}: AccordionItemProps) => {
-  const {hideSeparator, slots} = use(AccordionContext);
+  const hideSeparator = use(HideSeparatorContext);
 
   return (
     <Disclosure
-      className={composeTwRenderProps(className, slots?.item())}
+      className={composeTwRenderProps(className, slots.item())}
       data-hide-separator={hideSeparator ? "true" : undefined}
       data-slot="accordion-item"
       {...props}
-    >
-      {props.children}
-    </Disclosure>
+    />
   );
 };
 
@@ -109,7 +96,6 @@ const AccordionIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">
   ...props
 }: AccordionIndicatorProps<E> &
   Omit<React.JSX.IntrinsicElements[E], keyof AccordionIndicatorProps<E>>) => {
-  const {slots} = use(AccordionContext);
   const {isExpanded} = use(DisclosureStateContext)!;
 
   if (children && React.isValidElement(children)) {
@@ -122,7 +108,7 @@ const AccordionIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">
       {
         ...(props as any),
         "data-expanded": dataAttr(isExpanded),
-        className: composeSlotClassName(slots?.indicator, className),
+        className: composeSlotClassName(slots.indicator, className),
         "data-slot": "accordion-indicator",
       },
     );
@@ -130,7 +116,7 @@ const AccordionIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg">
 
   return (
     <IconChevronDown
-      className={composeSlotClassName(slots?.indicator, className)}
+      className={composeSlotClassName(slots.indicator, className)}
       data-expanded={dataAttr(isExpanded)}
       data-slot="accordion-indicator"
       {...(props as any)}
@@ -146,11 +132,9 @@ interface AccordionHeadingProps extends ComponentPropsWithRef<typeof DisclosureH
 }
 
 const AccordionHeading = ({className, ...props}: AccordionHeadingProps) => {
-  const {slots} = use(AccordionContext);
-
   return (
     <DisclosureHeading
-      className={composeSlotClassName(slots?.heading, className)}
+      className={composeSlotClassName(slots.heading, className)}
       data-slot="accordion-heading"
       {...props}
     />
@@ -163,19 +147,13 @@ const AccordionHeading = ({className, ...props}: AccordionHeadingProps) => {
 interface AccordionTriggerProps extends ComponentPropsWithRef<typeof Button> {}
 
 const AccordionTrigger = ({className, ...props}: AccordionTriggerProps) => {
-  const {slots} = use(AccordionContext);
-
   return (
     <Button
-      className={composeTwRenderProps(className, slots?.trigger())}
+      className={composeTwRenderProps(className, slots.trigger())}
       data-slot="accordion-trigger"
       slot="trigger"
       {...props}
-    >
-      {(values) => (
-        <>{typeof props.children === "function" ? props.children(values) : props.children}</>
-      )}
-    </Button>
+    />
   );
 };
 
@@ -194,11 +172,9 @@ const AccordionBody = <E extends keyof React.JSX.IntrinsicElements = "div">({
   className,
   ...props
 }: AccordionBodyProps<E> & Omit<React.JSX.IntrinsicElements[E], keyof AccordionBodyProps<E>>) => {
-  const {slots} = use(AccordionContext);
-
   return (
-    <dom.div className={slots?.body({})} data-slot="accordion-body" {...(props as any)}>
-      <div className={composeSlotClassName(slots?.bodyInner, className)}>{children}</div>
+    <dom.div className={slots.body({})} data-slot="accordion-body" {...(props as any)}>
+      <div className={composeSlotClassName(slots.bodyInner, className)}>{children}</div>
     </dom.div>
   );
 };
@@ -208,19 +184,16 @@ const AccordionBody = <E extends keyof React.JSX.IntrinsicElements = "div">({
  * -----------------------------------------------------------------------------------------------*/
 interface AccordionPanelProps extends ComponentPropsWithRef<typeof DisclosurePanel> {}
 
-const AccordionPanel = ({children, className, ...props}: AccordionPanelProps) => {
-  const {slots} = use(AccordionContext);
+const AccordionPanel = ({className, ...props}: AccordionPanelProps) => {
   const {isExpanded} = use(DisclosureStateContext)!;
 
   return (
     <DisclosurePanel
-      className={composeTwRenderProps(className, slots?.panel())}
+      className={composeTwRenderProps(className, slots.panel())}
       data-expanded={dataAttr(isExpanded)}
       data-slot="accordion-panel"
       {...props}
-    >
-      {children}
-    </DisclosurePanel>
+    />
   );
 };
 

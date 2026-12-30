@@ -66,14 +66,21 @@ describe("Switch (browser)", () => {
     await render(fixture({size: "md", direction: "ltr", width: "4rem"}));
     const initial = geometry();
 
-    await userEvent.click(page.getByText("Notifications"));
-    const animations = page.getByTestId("thumb").element().getAnimations();
+    const thumb = page.getByTestId("thumb").element();
+    let animations: Animation[] = [];
 
-    expect(animations.length).toBeGreaterThan(0);
-    for (const animation of animations) {
-      animation.pause();
-      animation.currentTime = 150;
-    }
+    // Freeze the slide as it starts: the click can return after it has ended.
+    thumb.addEventListener(
+      "transitionrun",
+      () => {
+        animations = thumb.getAnimations();
+        for (const animation of animations) animation.pause();
+      },
+      {once: true},
+    );
+    await userEvent.click(page.getByText("Notifications"));
+    await expect.poll(() => animations.length).toBeGreaterThan(0);
+    for (const animation of animations) animation.currentTime = 150;
     expect(geometry().left).toBeGreaterThan(initial.left);
     expect(geometry().right).toBeGreaterThan(initial.margin);
     expect(geometry().width).toBe(initial.width);

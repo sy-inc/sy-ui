@@ -7,7 +7,7 @@ import type {ComponentPropsWithRef, ReactNode} from "react";
 import type {ButtonProps} from "react-aria-components/Button";
 
 import {disclosureVariants} from "@sy-inc/styles";
-import React, {createContext, use, useRef} from "react";
+import React, {use} from "react";
 import {Button} from "react-aria-components/Button";
 import {
   DisclosurePanel,
@@ -21,14 +21,7 @@ import {composeSlotClassName, composeTwRenderProps} from "../../utils/compose";
 import {dom} from "../../utils/dom";
 import {IconChevronDown} from "../icons";
 
-/* ------------------------------------------------------------------------------------------------
- * Disclosure Context
- * --------------------------------------------------------------------------------------------- */
-type DisclosureContext = {
-  slots?: ReturnType<typeof disclosureVariants>;
-};
-
-const DisclosureContext = createContext<DisclosureContext>({});
+const slots = disclosureVariants();
 
 /* -------------------------------------------------------------------------------------------------
  * Disclosure Root
@@ -36,23 +29,13 @@ const DisclosureContext = createContext<DisclosureContext>({});
 interface DisclosureRootProps
   extends ComponentPropsWithRef<typeof DisclosurePrimitive>, DisclosureVariants {}
 
-const DisclosureRoot = ({children, className, ...props}: DisclosureRootProps) => {
-  const slots = React.useMemo(() => disclosureVariants({}), []);
-
-  const disclosureContextValue = React.useMemo(() => ({slots}), [slots]);
-
-  return (
-    <DisclosureContext value={disclosureContextValue}>
-      <DisclosurePrimitive
-        data-slot="disclosure"
-        {...props}
-        className={composeTwRenderProps(className, slots.base())}
-      >
-        {children}
-      </DisclosurePrimitive>
-    </DisclosureContext>
-  );
-};
+const DisclosureRoot = ({className, ...props}: DisclosureRootProps) => (
+  <DisclosurePrimitive
+    data-slot="disclosure"
+    {...props}
+    className={composeTwRenderProps(className, slots.base())}
+  />
+);
 
 DisclosureRoot.displayName = "SY INC.Disclosure";
 
@@ -64,11 +47,9 @@ interface DisclosureHeadingProps extends ComponentPropsWithRef<typeof Disclosure
 }
 
 const DisclosureHeading = ({className, ...props}: DisclosureHeadingProps) => {
-  const {slots} = use(DisclosureContext);
-
   return (
     <DisclosureHeadingPrimitive
-      className={composeSlotClassName(slots?.heading, className)}
+      className={composeSlotClassName(slots.heading, className)}
       data-slot="disclosure-heading"
       {...props}
     />
@@ -83,11 +64,9 @@ DisclosureHeading.displayName = "SY INC.Disclosure.Heading";
 interface DisclosureTriggerProps extends ButtonProps {}
 
 const DisclosureTrigger = ({className, ...props}: DisclosureTriggerProps) => {
-  const {slots} = use(DisclosureContext);
-
   return (
     <Button
-      className={composeTwRenderProps(className, slots?.trigger())}
+      className={composeTwRenderProps(className, slots.trigger())}
       data-slot="disclosure-trigger"
       slot="trigger"
       {...props}
@@ -102,21 +81,16 @@ DisclosureTrigger.displayName = "SY INC.Disclosure.Trigger";
  * -----------------------------------------------------------------------------------------------*/
 interface DisclosureContentProps extends ComponentPropsWithRef<typeof DisclosurePanel> {}
 
-const DisclosureContent = ({children, className, ...props}: DisclosureContentProps) => {
-  const {slots} = use(DisclosureContext);
-  const contentRef = useRef<HTMLDivElement>(null);
+const DisclosureContent = ({className, ...props}: DisclosureContentProps) => {
   const {isExpanded} = use(DisclosureStateContext)!;
 
   return (
     <DisclosurePanel
-      ref={contentRef}
-      className={composeTwRenderProps(className, slots?.content())}
+      className={composeTwRenderProps(className, slots.content())}
       data-expanded={dataAttr(isExpanded)}
       data-slot="disclosure-content"
       {...props}
-    >
-      {children}
-    </DisclosurePanel>
+    />
   );
 };
 
@@ -138,11 +112,9 @@ const DisclosureBody = <E extends keyof React.JSX.IntrinsicElements = "div">({
   ...props
 }: DisclosureBodyContentProps<E> &
   Omit<React.JSX.IntrinsicElements[E], keyof DisclosureBodyContentProps<E>>) => {
-  const {slots} = use(DisclosureContext);
-
   return (
-    <dom.div className={slots?.body({})} data-slot="disclosure-body" {...(props as any)}>
-      <div className={composeSlotClassName(slots?.bodyInner, className)}>{children}</div>
+    <dom.div className={slots.body({})} data-slot="disclosure-body" {...(props as any)}>
+      <div className={composeSlotClassName(slots.bodyInner, className)}>{children}</div>
     </dom.div>
   );
 };
@@ -166,7 +138,6 @@ const DisclosureIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg"
 }: DisclosureIndicatorProps<E> &
   Omit<React.JSX.IntrinsicElements[E], keyof DisclosureIndicatorProps<E>>) => {
   const {isExpanded} = use(DisclosureStateContext)!;
-  const {slots} = use(DisclosureContext);
 
   if (children && React.isValidElement(children)) {
     return React.cloneElement(
@@ -178,7 +149,7 @@ const DisclosureIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg"
       {
         ...(props as any),
         "data-expanded": dataAttr(isExpanded),
-        className: composeSlotClassName(slots?.indicator, className),
+        className: composeSlotClassName(slots.indicator, className),
         "data-slot": "disclosure-indicator",
       },
     );
@@ -186,7 +157,7 @@ const DisclosureIndicator = <E extends keyof React.JSX.IntrinsicElements = "svg"
 
   return (
     <IconChevronDown
-      className={composeSlotClassName(slots?.indicator, className)}
+      className={composeSlotClassName(slots.indicator, className)}
       data-expanded={dataAttr(isExpanded)}
       data-slot="disclosure-indicator"
       {...(props as any)}

@@ -137,13 +137,13 @@ The Toast component uses these CSS classes ([View source styles](https://github.
 
 #### Base Classes [!toc]
 - `.toast` - Base toast container
-- `.toast__region` - Toast region container
+- `.toast-region` - Toast region container
 - `.toast__content` - Content wrapper for title and description
 - `.toast__indicator` - Icon/indicator container
 - `.toast__title` - Toast title text
 - `.toast__description` - Toast description text
 - `.toast__action` - Action button container
-- `.toast__close` - Close button container
+- `.toast__close-button` - Close button container
 
 #### Variant Classes [!toc]
 - `.toast--default` - Default gray variant
@@ -181,8 +181,6 @@ The component supports various states:
 |------|------|---------|-------------|
 | `toast` | `QueuedToast<T>` | - | Toast data from queue (required) |
 | `variant` | `"default" \| "accent" \| "success" \| "warning" \| "danger"` | `"default"` | Visual variant of the toast |
-| `placement` | `ToastVariants["placement"]` | - | Placement (inherited from Provider) |
-| `scaleFactor` | `number` | - | Scale factor (inherited from Provider) |
 | `className` | `string` | - | Additional CSS classes |
 | `children` | `ReactNode` | - | Toast content (ToastContent, ToastIndicator, etc.) |
 

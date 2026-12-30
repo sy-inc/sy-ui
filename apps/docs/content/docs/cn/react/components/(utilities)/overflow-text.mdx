@@ -21,15 +21,21 @@ import {OverflowText} from "@sy-inc/react";
 
 ## Anatomy
 
-`OverflowText` 是单个公开组件，内部为根 `div`、滚动视口 `span` 和文本 `span`，没有公开子组件。
+`OverflowText` 是单个组件，可直接传入纯文本或富文本。内部为根 `div`、滚动视口 `span` 和内容 `span`，没有公开子组件。
+
+```tsx
+<OverflowText>
+  <strong>Quarterly</strong> revenue report
+</OverflowText>
+```
 
 ## Props
 
 | Prop | Type | Default | 说明 |
 | --- | --- | --- | --- |
-| `children` | `string` | — | 完整纯文本，必填。 |
+| `children` | `ReactNode` | — | 必填。纯文本或富文本。 |
 | `autoScroll` | `boolean` | `true` | 启用悬停和聚焦自动滚动；关闭后仍可手动滚动。 |
-| `delay` | `number` | `400` | 自动滚动前等待的毫秒数；负数按 0 处理。 |
+| `delay` | `number` | `0` | 自动滚动前等待的毫秒数；负数按 0 处理。 |
 | `speed` | `number` | `40` | 每秒像素数；非正数表示关闭自动滚动。 |
 | `className` | `string` | — | 根节点类名，支持宽度和排版定制。 |
 | `ref` | `Ref<HTMLDivElement>` | — | 指向根节点。 |
@@ -40,7 +46,7 @@ import {OverflowText} from "@sy-inc/react";
 
 ## 无障碍与交互
 
-溢出时默认可 Tab 聚焦，接收焦点的是滚动视口本身，因此方向键由浏览器原生滚动；Home 和 End 在浏览器中是纵向命令，由组件映射到文本的逻辑起点和末尾。键盘、滚轮、触摸操作会停止本次自动滚动，直到悬停和焦点都离开。触屏支持视口原生横向滑动。`prefers-reduced-motion: reduce` 下关闭自动滚动，仍保留键盘和触屏访问。完整文本在 DOM 中仅出现一次，支持 RTL、文字更新、容器尺寸及字体变化。组件只接受字符串，不用于包裹按钮或链接。
+溢出时默认可 Tab 聚焦，接收焦点的是滚动视口本身，因此方向键由浏览器原生滚动；Home 和 End 在浏览器中是纵向命令，由组件映射到文本的逻辑起点和末尾。键盘、滚轮、触摸操作会停止本次自动滚动，直到悬停和焦点都离开。触屏支持视口原生横向滑动。`prefers-reduced-motion: reduce` 下关闭自动滚动，仍保留键盘和触屏访问。完整文本在 DOM 中仅出现一次，支持 RTL、文字更新、容器尺寸及字体变化。不用于包裹按钮或链接。
 
 ## 与 KPI 组合
 

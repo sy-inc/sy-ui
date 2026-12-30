@@ -176,6 +176,28 @@ describe("InputPhone (browser)", () => {
   });
 
   it("keeps option ids and active descendants isolated across instances", async () => {
+    const searchGermany = async () => {
+      const search = page.getByRole("searchbox", {name: "Search countries"});
+      const listbox = page.getByRole("listbox", {name: "Countries"});
+
+      await userEvent.type(search, "Germany");
+      await userEvent.keyboard("{ArrowDown}");
+
+      // React Aria updates `aria-activedescendant` 500ms after typing, so until then it can
+      // still name an option that has been filtered out.
+      return vi.waitFor(() => {
+        const activeId = search.element().getAttribute("aria-activedescendant");
+        const optionIds = Array.from(
+          listbox.element().querySelectorAll('[role="option"]'),
+          (option) => option.id,
+        );
+
+        expect(optionIds).toContain(activeId);
+
+        return {activeId, optionIds};
+      });
+    };
+
     await render(
       <div>
         <PhoneField defaultCountry="US" inputProps={{"aria-label": "Primary phone"}} />
@@ -187,46 +209,15 @@ describe("InputPhone (browser)", () => {
     const secondTrigger = page.getByRole("button", {name: "Change country, United Kingdom"});
 
     await firstTrigger.click();
-    const firstSearch = page.getByRole("searchbox", {name: "Search countries"});
-
-    await userEvent.type(firstSearch, "Germany");
-    await userEvent.keyboard("{ArrowDown}");
-
-    await vi.waitFor(() => {
-      expect(firstSearch.element().getAttribute("aria-activedescendant")).toBeTruthy();
-    });
-    const firstActiveId = firstSearch.element().getAttribute("aria-activedescendant");
-    const firstListbox = page.getByRole("listbox", {name: "Countries"}).element();
-    const firstOptionIds = Array.from(
-      firstListbox.querySelectorAll<HTMLElement>('[role="option"]'),
-      (option) => option.id,
-    );
-
-    expect(firstActiveId).toBeTruthy();
-    expect(firstOptionIds).toContain(firstActiveId as string);
+    const first = await searchGermany();
 
     await firstTrigger.click({force: true});
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 
     await secondTrigger.click();
-    const secondSearch = page.getByRole("searchbox", {name: "Search countries"});
+    const second = await searchGermany();
 
-    await userEvent.type(secondSearch, "Germany");
-    await userEvent.keyboard("{ArrowDown}");
-
-    await vi.waitFor(() => {
-      expect(secondSearch.element().getAttribute("aria-activedescendant")).toBeTruthy();
-    });
-    const secondActiveId = secondSearch.element().getAttribute("aria-activedescendant");
-    const secondListbox = page.getByRole("listbox", {name: "Countries"}).element();
-    const secondOptionIds = Array.from(
-      secondListbox.querySelectorAll<HTMLElement>('[role="option"]'),
-      (option) => option.id,
-    );
-
-    expect(secondActiveId).toBeTruthy();
-    expect(secondOptionIds).toContain(secondActiveId as string);
-    expect(firstActiveId).not.toBe(secondActiveId);
-    expect(firstOptionIds.some((id) => secondOptionIds.includes(id))).toBe(false);
+    expect(first.activeId).not.toBe(second.activeId);
+    expect(first.optionIds.some((id) => second.optionIds.includes(id))).toBe(false);
   });
 });

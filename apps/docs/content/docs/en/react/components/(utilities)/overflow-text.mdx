@@ -21,15 +21,21 @@ Text that fits has no fade, automatic motion, or added Tab stop. Overflow fades 
 
 ## Anatomy
 
-`OverflowText` is a single public component with a root `div`, a scrolling viewport `span`, and a text `span`. There are no public subcomponents.
+`OverflowText` is a single component that takes plain or rich text. It renders a root `div`, a scrolling viewport `span`, and a content `span`; there are no public subcomponents.
+
+```tsx
+<OverflowText>
+  <strong>Quarterly</strong> revenue report
+</OverflowText>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `string` | — | Required complete plain text. |
+| `children` | `ReactNode` | — | Required. Plain or rich text. |
 | `autoScroll` | `boolean` | `true` | Enable hover/focus scrolling; manual scrolling remains available when false. |
-| `delay` | `number` | `400` | Wait in milliseconds; negatives become 0. |
+| `delay` | `number` | `0` | Wait in milliseconds; negatives become 0. |
 | `speed` | `number` | `40` | Pixels per second; a non-positive value disables automatic motion. |
 | `className` | `string` | — | Root classes for width and typography. |
 | `ref` | `Ref<HTMLDivElement>` | — | References the root element. |
@@ -40,7 +46,7 @@ Native `div` props including `dir`, `style`, `tabIndex`, and events are supporte
 
 ## Accessibility and interaction
 
-Overflowing text is tabbable by default: the viewport itself takes focus, so the browser scrolls it with the arrow keys. Home and End are vertical browser commands, so the component maps them to the logical text start and end. Keyboard, wheel, or touch input pauses automatic scrolling until both hover and focus leave. Touch supports native horizontal swiping. Reduced motion disables automatic scrolling while preserving keyboard and touch access. Complete text appears once in the DOM. RTL, text updates, container resizing, and font changes are supported. Only strings are accepted; do not wrap buttons or links.
+Overflowing text is tabbable by default: the viewport itself takes focus, so the browser scrolls it with the arrow keys. Home and End are vertical browser commands, so the component maps them to the logical text start and end. Keyboard, wheel, or touch input pauses automatic scrolling until both hover and focus leave. Touch supports native horizontal swiping. Reduced motion disables automatic scrolling while preserving keyboard and touch access. Complete text appears once in the DOM. RTL, text updates, container resizing, and font changes are supported. Do not wrap buttons or links.
 
 ## Composition with KPI
 

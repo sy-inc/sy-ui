@@ -22,10 +22,6 @@
   .progress-circle__fill-circle {
     stroke: var(--progress-circle-stroke);
 
-    /**
-     * Transitions
-     * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-     */
     transition: stroke-dashoffset 300ms var(--ease-out);
     @apply motion-reduce:transition-none;
   }

@@ -1,9 +1,31 @@
 import type {ComponentProps} from "react";
 
 import {render, screen, setupUser} from "@sy-inc/testing/helpers";
+import {useState} from "react";
 
 import {Disclosure} from "@/components/disclosure";
-import {DisclosureGroup} from "@/components/disclosure-group";
+import {DisclosureGroup, useDisclosureGroupNavigation} from "@/components/disclosure-group";
+
+const Navigation = ({itemIds}: {itemIds: string[]}) => {
+  const [expandedKeys, setExpandedKeys] = useState(new Set<string | number>());
+  const {isNextDisabled, isPrevDisabled, onNext, onPrevious} = useDisclosureGroupNavigation({
+    expandedKeys,
+    itemIds,
+    onExpandedChange: setExpandedKeys,
+  });
+
+  return (
+    <>
+      <button disabled={isPrevDisabled} onClick={onPrevious}>
+        Previous
+      </button>
+      <button disabled={isNextDisabled} onClick={onNext}>
+        Next
+      </button>
+      <output>{[...expandedKeys].join()}</output>
+    </>
+  );
+};
 
 const renderGroup = (props: ComponentProps<typeof DisclosureGroup> = {}) =>
   render(
@@ -100,5 +122,31 @@ describe("DisclosureGroup", () => {
 
     expect(screen.getByRole("button", {name: "Preview"})).toBeDisabled();
     expect(screen.getByRole("button", {name: "Download"})).toBeDisabled();
+  });
+
+  describe("useDisclosureGroupNavigation", () => {
+    it("supports stepping through the items and stops at both ends", async () => {
+      render(<Navigation itemIds={["a", "b", "c"]} />);
+      const previous = screen.getByRole("button", {name: "Previous"});
+      const next = screen.getByRole("button", {name: "Next"});
+      const status = screen.getByRole("status");
+
+      expect(previous).toBeDisabled();
+
+      await user.click(next);
+      await user.click(next);
+      expect(status).toHaveTextContent("c");
+      expect(next).toBeDisabled();
+
+      await user.click(previous);
+      expect(status).toHaveTextContent("b");
+    });
+
+    it("disables both directions for an empty list", () => {
+      render(<Navigation itemIds={[]} />);
+
+      expect(screen.getByRole("button", {name: "Previous"})).toBeDisabled();
+      expect(screen.getByRole("button", {name: "Next"})).toBeDisabled();
+    });
   });
 });

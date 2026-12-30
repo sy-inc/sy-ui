@@ -120,7 +120,7 @@ export default () => (
     @apply font-semibold text-lg;
   }
 
-  .accordion--outline {
+  .accordion--surface {
     @apply shadow-lg border-2;
   }
 }
@@ -144,7 +144,7 @@ Accordion 组件使用以下 CSS 类（[查看源码样式](https://github.com/s
 - `.accordion__trigger` - 可点击的触发按钮
 
 #### 变体类 [!toc]
-- `.accordion--outline` - 描边变体（边框与背景）
+- `.accordion--surface` - 表面变体（背景与圆角）
 
 #### 状态类 [!toc]
 - `.accordion__trigger[aria-expanded="true"]` - 展开状态
@@ -154,7 +154,7 @@ Accordion 组件使用以下 CSS 类（[查看源码样式](https://github.com/s
 
 该组件同时支持 CSS 伪类与 data 属性：
 
-- **悬停**：触发器上 `:hover` 或 `[data-hovered="true"]`
+- **悬停**：触发器上 `:hover`
 - **聚焦**：触发器上 `:focus-visible` 或 `[data-focus-visible="true"]`
 - **禁用**：触发器上 `:disabled` 或 `[aria-disabled="true"]`
 - **展开**：触发器上 `[aria-expanded="true"]`

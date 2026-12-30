@@ -61,10 +61,6 @@
   scale: 0.93;
   filter: brightness(0.72);
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
   transition-property: translate, rotate, scale, filter, opacity;
   transition-duration: 400ms;
   transition-timing-function: var(--ease-out-fluid);

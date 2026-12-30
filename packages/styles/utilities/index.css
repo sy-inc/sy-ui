@@ -65,7 +65,7 @@
  * inside the box so it follows the element's own radius.
  */
 @utility status-focused-inset {
-  @apply outline-2 -outline-offset-2 outline-focus;
+  @apply outline-2 -outline-offset-2 outline-focus outline-solid;
 }
 
 @utility status-disabled {
@@ -100,10 +100,6 @@
   border-color: var(--field-border);
   cursor: var(--cursor-interactive);
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
   transition:
     background-color 150ms var(--ease-smooth),
     border-color 150ms var(--ease-smooth),

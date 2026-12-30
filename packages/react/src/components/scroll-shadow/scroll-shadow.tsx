@@ -1,7 +1,6 @@
 "use client";
 
 import type {ScrollShadowVariants} from "@sy-inc/styles";
-import type {RefObject} from "react";
 
 import {mergeRefs} from "@react-aria/utils";
 import {scrollShadowVariants} from "@sy-inc/styles";
@@ -63,7 +62,7 @@ export const ScrollShadowRoot = ({
   const mergedRef = useMemo(() => mergeRefs(internalRef, ref), [ref]);
 
   useScrollShadow({
-    containerRef: internalRef as RefObject<HTMLElement>,
+    containerRef: internalRef,
     isEnabled,
     offset,
     onVisibilityChange,

@@ -561,6 +561,21 @@ describe("ImageField (browser)", () => {
     expect(getComputedStyle(actions).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   });
 
+  it("renders the keyboard focus ring inside the empty frame, which clips anything outside", async () => {
+    const Story = story.render;
+
+    await render(<Story {...story.args} />);
+    const trigger = page.getByRole("button", {name: "Drop, paste or click to upload"});
+
+    // The first Tab stop is the area, which takes pasted images.
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect.element(trigger).toHaveAttribute("data-focus-visible", "true");
+    const {outlineOffset, outlineStyle} = getComputedStyle(trigger.element());
+
+    expect({outlineOffset, outlineStyle}).toEqual({outlineOffset: "-2px", outlineStyle: "solid"});
+  });
+
   it("opens the preview from the image and closes with Escape", async () => {
     await render(
       <ImageField

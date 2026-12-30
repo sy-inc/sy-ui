@@ -459,8 +459,7 @@ function createToastFunction(queue: ToastQueue<ToastContentValue>) {
         const message =
           typeof options.success === "function" ? options.success(data) : options.success;
 
-        // The loading toast was added persistent, so settling has to start the
-        // countdown explicitly now that an omitted timeout is inherited.
+        // The loading toast is persistent, so settling has to start the countdown.
         return toastFn.update(loadingId, message, {
           isLoading: false,
           timeout: DEFAULT_TOAST_TIMEOUT,

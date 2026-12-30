@@ -14,6 +14,8 @@ describe("OverflowText (browser)", () => {
 
   beforeEach(async () => {
     await page.viewport(1400, 800);
+    // The pointer stays where the previous test left it; over the text it would hover on mount.
+    await userEvent.hover(document.documentElement, {position: {x: 1390, y: 790}});
   });
 
   // Edge state comes from the shared scroll-shadow hook: `data-left-scroll` / `data-right-scroll`
@@ -135,6 +137,32 @@ describe("OverflowText (browser)", () => {
       </OverflowText>,
     );
     await expect.element(root).toHaveAttribute("data-overflowing", "true");
+  });
+
+  it("keeps scrolling through parent re-renders and restarts only for new text", async () => {
+    const rich = (value: string) => (
+      <OverflowText data-testid="text" delay={100} speed={100} style={{width: 180}}>
+        <strong>{value}</strong>
+      </OverflowText>
+    );
+    const view = await render(rich(text));
+    const root = page.getByTestId("text");
+    const viewport = viewportOf(root.element());
+
+    await userEvent.hover(root);
+    let position = 0;
+
+    // Re-render more often than `delay`, so a restarted timer would never fire.
+    for (let i = 0; i < 20; i++) {
+      await view.rerender(rich(text));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(viewport.scrollLeft).toBeGreaterThanOrEqual(position);
+      position = viewport.scrollLeft;
+    }
+    expect(position).toBeGreaterThan(0);
+
+    await view.rerender(rich(`Updated: ${text}`));
+    expect(viewport.scrollLeft).toBeLessThan(position);
   });
 
   it("scrolls from right to left for RTL text", async () => {

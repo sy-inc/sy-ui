@@ -83,10 +83,6 @@
 
   background-color: var(--switch-control-bg);
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
   transition:
     background-color 250ms var(--ease-smooth),
     box-shadow 150ms var(--ease-out);
@@ -174,10 +170,6 @@
   height: 1rem; /* ~14px on desktop, ~16px on mobile */
   width: var(--switch-thumb-width);
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
   transition:
     inset-inline-start 300ms var(--ease-out-fluid),
     background-color 200ms var(--ease-out);

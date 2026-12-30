@@ -38,7 +38,6 @@
   transition: transform var(--rolling-number-duration, 900ms)
     var(--rolling-number-easing, cubic-bezier(0.2, 0.7, 0.2, 1))
     calc(var(--rolling-number-order) * var(--rolling-number-stagger, 60ms));
-  /* CRITICAL: motion-reduce must be AFTER transition for correct override specificity */
   @apply motion-reduce:transition-none;
 
   @starting-style {

@@ -1,6 +1,6 @@
 /* Alignment case adapted from HeroUI v3.2.7 (heroui-inc/heroui), Apache-2.0. */
 import {render} from "@sy-inc/testing/browser";
-import {page} from "vitest/browser";
+import {page, userEvent} from "vitest/browser";
 
 import {Button} from "@/components/button";
 import {Toast, ToastQueue} from "@/components/toast";
@@ -59,6 +59,19 @@ describe("Toast (browser)", () => {
     await page.getByRole("button", {name: "Close"}).click();
 
     await expect.element(toast).not.toBeInTheDocument();
+  });
+
+  it("renders the keyboard focus ring on the region", async () => {
+    await page.viewport(1200, 800);
+    await renderToastBrowser();
+    await page.getByRole("button", {name: "Show toast"}).click();
+    const region = page.getByRole("region");
+
+    await expect.element(region).toBeInTheDocument();
+    await userEvent.keyboard("{F6}");
+
+    await expect.element(region).toHaveAttribute("data-focus-visible", "true");
+    expect(getComputedStyle(region.element()).outlineStyle).toBe("solid");
   });
 
   // Regression: a toast spawned while the region is expanded was measured with

@@ -480,6 +480,22 @@ describe("Sidebar (browser)", () => {
             (animation as CSSTransition).transitionProperty === "translate" &&
             animation.playState === "running",
         );
+    /** Records slides into the button as they start: a slow hover can return after the slide ended. */
+    const recordSlides = (button: HTMLElement) => {
+      const slides: {isEntering: boolean; opacity: string}[] = [];
+
+      button.addEventListener("transitionrun", ({propertyName, target}) => {
+        const indicator = hoverIndicatorOf(button);
+
+        if (!indicator || target !== indicator || propertyName !== "translate") return;
+        slides.push({
+          isEntering: indicator.hasAttribute("data-entering"),
+          opacity: getComputedStyle(indicator).opacity,
+        });
+      });
+
+      return slides;
+    };
 
     /** Synthetic mouse moves: React derives enter / leave from `pointerout` + `pointerover`. */
     let pointerAt: Element = document.body;
@@ -622,11 +638,12 @@ describe("Sidebar (browser)", () => {
         .toBe("");
 
       const last = buttonNamed("Design Engineering");
+      const slides = recordSlides(last);
 
       await nextFrame();
       movePointerTo(last);
       // Slides from the previous item rather than jumping.
-      await expect.poll(() => hasRunningTranslate(hoverIndicatorOf(last))).toBe(true);
+      await expect.poll(() => slides).toHaveLength(1);
       await expect
         .poll(() => document.querySelectorAll('[data-slot="sidebar-menu-hover-indicator"]').length)
         .toBe(1);
@@ -673,13 +690,12 @@ describe("Sidebar (browser)", () => {
       expect(hoverIndicatorOf(inbox)).not.toBeNull();
       expect(hoverIndicatorOf(inbox)).not.toHaveAttribute("data-exiting");
 
+      const slides = recordSlides(settings);
+
       await userEvent.hover(settings);
+      await expect.poll(() => slides).toEqual([{isEntering: false, opacity: "1"}]);
 
       const indicator = hoverIndicatorOf(settings)!;
-
-      expect(indicator).not.toHaveAttribute("data-entering");
-      expect(getComputedStyle(indicator).opacity).toBe("1");
-      await expect.poll(() => hasRunningTranslate(hoverIndicatorOf(settings))).toBe(true);
 
       await userEvent.hover(page.getByRole("main").element());
       await expect.poll(() => indicator.hasAttribute("data-exiting")).toBe(true);

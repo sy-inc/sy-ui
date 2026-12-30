@@ -72,10 +72,6 @@
     /* Flex container for centering pseudo-elements */
     @apply absolute z-2 flex cursor-grab items-center justify-center rounded-xl bg-accent no-highlight;
 
-    /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
     transition:
       background-color 250ms var(--ease-smooth),
       transform 250ms var(--ease-out),

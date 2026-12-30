@@ -44,21 +44,32 @@ const PopoverStack = () => {
 const stackEl = () => page.getByTestId("stack").element() as HTMLElement;
 const views = () => stackEl().querySelectorAll('[data-slot="view-stack-view"]');
 
+/** Opens the taller page and reads the stack as its transition starts: `click()` may return too late. */
+const openCreate = async <T,>(read: () => T) => {
+  let result: T | undefined;
+
+  stackEl().addEventListener("transitionrun", (event) => {
+    if (event.target === event.currentTarget) result ??= read();
+  });
+  await page.getByRole("button", {name: "New tag"}).click();
+  await expect.poll(() => result).toBeDefined();
+
+  return result as T;
+};
+
 describe("ViewStack (browser)", () => {
   it("keeps the leaving page inert until its exit animation ends, then unmounts it", async () => {
     await render(<PopoverStack />);
     await wait(400);
 
-    await page.getByRole("button", {name: "New tag"}).click();
+    const during = await openCreate(() => ({
+      count: views().length,
+      isLeavingInert: stackEl().querySelector('[data-exiting="true"]')?.hasAttribute("inert"),
+    }));
 
-    const leaving = stackEl().querySelector('[data-exiting="true"]');
+    expect(during).toEqual({count: 2, isLeavingInert: true});
 
-    expect(views()).toHaveLength(2);
-    expect(leaving).toHaveAttribute("inert");
-
-    await wait(500);
-
-    expect(views()).toHaveLength(1);
+    await expect.poll(() => views().length).toBe(1);
     await expect.element(page.getByRole("heading", {name: "New tag"})).toHaveFocus();
   });
 
@@ -67,15 +78,16 @@ describe("ViewStack (browser)", () => {
     await wait(400);
     const before = stackEl().getBoundingClientRect().height;
 
-    await page.getByRole("button", {name: "New tag"}).click();
+    const during = await openCreate(() => ({
+      height: stackEl().getBoundingClientRect().height,
+      value: stackEl().style.getPropertyValue("--view-stack-height"),
+    }));
 
-    // Mid-transition: an explicit px height, still close to where it started.
-    expect(stackEl().style.getPropertyValue("--view-stack-height")).toMatch(/px$/);
-    expect(stackEl().getBoundingClientRect().height).toBeLessThan(before + 150);
+    // An explicit px height, still close to where it started.
+    expect(during.value).toMatch(/px$/);
+    expect(during.height).toBeLessThan(before + 150);
 
-    await wait(500);
-
-    expect(stackEl().style.getPropertyValue("--view-stack-height")).toBe("auto");
+    await expect.poll(() => stackEl().style.getPropertyValue("--view-stack-height")).toBe("auto");
     expect(stackEl().getBoundingClientRect().height).toBeGreaterThan(before + 150);
   });
 

@@ -814,6 +814,10 @@ When working with SY INC CSS components, follow these critical patterns:
 }
 ```
 
+#### Reduced Motion Order
+
+**REQUIRED**: Put `@apply motion-reduce:transition-none` (or `motion-reduce:animate-none`) after the `transition` / `animation` declaration it overrides. Do not repeat this rule as a comment in component CSS.
+
 #### Component Examples
 
 - **button.css**: Base has `h-10 md:h-9`, empty `.button--md` variant

@@ -99,22 +99,14 @@ const moveFocusFromToast = (toastEl: HTMLElement, isKeyboardFocus: boolean) => {
  * Toast
  * --------------------------------------------------------------------------------------------- */
 interface ToastProps<T extends object = ToastContentValue>
-  extends ToastPrimitiveProps<T>, ToastVariants {
-  /**
-   * How much each toast behind the front one scales down.
-   * Inherited from the provider when omitted.
-   * @default 0.05
-   */
-  scaleFactor?: number;
+  extends ToastPrimitiveProps<T>, Pick<ToastVariants, "variant"> {
   ref?: Ref<HTMLDivElement | null>;
 }
 
 const Toast = <T extends object = ToastContentValue>({
   children,
   className,
-  placement,
   ref,
-  scaleFactor,
   style,
   toast,
   variant,
@@ -128,13 +120,10 @@ const Toast = <T extends object = ToastContentValue>({
     maxVisibleToasts = DEFAULT_MAX_VISIBLE_TOAST,
     onToastHeightChange,
     onToastHeightRemove,
-    placement: contextPlacement,
-    scaleFactor: contextScaleFactor,
+    placement,
+    scaleFactor = DEFAULT_SCALE_FACTOR,
     slots,
   } = use(ToastContext);
-
-  const finalPlacement = placement ?? contextPlacement;
-  const finalScaleFactor = scaleFactor ?? contextScaleFactor ?? DEFAULT_SCALE_FACTOR;
 
   const state = use(ToastStateContext)!;
   const visibleToasts = state.visibleToasts;
@@ -238,17 +227,11 @@ const Toast = <T extends object = ToastContentValue>({
       heightsBefore += (key ? heightsByKey?.[key] : undefined) ?? frontHeight;
     }
 
-    // Deliberately unnamed for view transitions: stacking is animated with CSS
-    // transitions, so a name would only opt toasts into unrelated document-level
-    // transitions with no animation of their own. Consumers who set `wrapUpdate`
-    // can supply a `viewTransitionName` through the `style` prop, which merges.
     return {
       "--offset-collapsed": `${index * gap}px`,
       "--offset-expanded": `${heightsBefore + index * gap}px`,
-      "--scale-collapsed": `${1 - index * finalScaleFactor}`,
+      "--scale-collapsed": `${1 - index * scaleFactor}`,
       zIndex: isExiting ? 0 : visibleToasts.length - fullIndex,
-
-      // frontHeight always resolves to a number, so this is unconditional.
       "--front-height": `${frontHeight}px`,
 
       ...(typeof toastHeight === "number"
@@ -258,13 +241,13 @@ const Toast = <T extends object = ToastContentValue>({
         : null),
     } as const;
   }, [
-    finalScaleFactor,
     fullIndex,
     gap,
     heightsByKey,
     index,
     isExiting,
     layoutToasts,
+    scaleFactor,
     toastHeight,
     visibleToasts.length,
   ]);
@@ -289,7 +272,7 @@ const Toast = <T extends object = ToastContentValue>({
       data-frontmost={dataAttr(isFrontmost)}
       data-hidden={dataAttr(isHidden)}
       data-index={index}
-      data-placement={finalPlacement}
+      data-placement={placement}
       data-slot="toast"
       style={toastStyle}
       toast={toast}
@@ -333,6 +316,14 @@ interface ToastIndicatorProps<
   variant?: ToastVariants["variant"];
 }
 
+const DEFAULT_ICONS = {
+  accent: InfoIcon,
+  danger: DangerIcon,
+  default: InfoIcon,
+  success: SuccessIcon,
+  warning: WarningIcon,
+};
+
 const ToastIndicator = <E extends keyof React.JSX.IntrinsicElements = "div">({
   children,
   className,
@@ -353,20 +344,7 @@ const ToastIndicator = <E extends keyof React.JSX.IntrinsicElements = "div">({
     }
   }, [childrenKind]);
 
-  const getDefaultIcon = useCallback(() => {
-    switch (variant) {
-      case "accent":
-        return <InfoIcon data-slot="toast-default-icon" />;
-      case "success":
-        return <SuccessIcon data-slot="toast-default-icon" />;
-      case "warning":
-        return <WarningIcon data-slot="toast-default-icon" />;
-      case "danger":
-        return <DangerIcon data-slot="toast-default-icon" />;
-      default:
-        return <InfoIcon data-slot="toast-default-icon" />;
-    }
-  }, [variant]);
+  const DefaultIcon = DEFAULT_ICONS[variant ?? "default"];
 
   return (
     <dom.div
@@ -375,7 +353,7 @@ const ToastIndicator = <E extends keyof React.JSX.IntrinsicElements = "div">({
       data-slot="toast-indicator"
       data-swapped={dataAttr(hasSwapped)}
     >
-      {children ?? getDefaultIcon()}
+      {children ?? <DefaultIcon data-slot="toast-default-icon" />}
     </dom.div>
   );
 };
@@ -470,6 +448,31 @@ ToastActionButton.displayName = "SY INC.Toast.ActionButton";
 /* ------------------------------------------------------------------------------------------------
  * Toast Region
  * --------------------------------------------------------------------------------------------- */
+const renderDefaultToast = <T extends object>(toast: QueuedToast<T>) => {
+  const {actionProps, description, indicator, isLoading, title, variant} =
+    (toast.content as ToastContentValue) ?? {};
+
+  return (
+    <Toast toast={toast} variant={variant}>
+      {indicator === null ? null : isLoading ? (
+        <ToastIndicator variant={variant}>
+          <Spinner color="current" size="sm" />
+        </ToastIndicator>
+      ) : (
+        <ToastIndicator variant={variant}>{indicator}</ToastIndicator>
+      )}
+      <ToastContent>
+        {!!title && <ToastTitle>{title}</ToastTitle>}
+        {!!description && <ToastDescription>{description}</ToastDescription>}
+      </ToastContent>
+      {actionProps?.children ? (
+        <ToastActionButton {...actionProps}>{actionProps.children}</ToastActionButton>
+      ) : null}
+      <ToastCloseButton />
+    </Toast>
+  );
+};
+
 type ToastRegionPrimitiveProps<T extends object = ToastContentValue> = ComponentPropsWithRef<
   typeof ToastRegionPrimitive<T>
 >;
@@ -744,39 +747,6 @@ const ToastProvider = <T extends object = ToastContentValue>({
     });
   }, []);
 
-  const getDefaultChildren = useCallback(
-    (renderProps: {toast: QueuedToast<T>}) => {
-      const {actionProps, description, indicator, isLoading, title, variant} =
-        (renderProps.toast.content as ToastContentValue) ?? {};
-
-      return (
-        <Toast
-          placement={placement}
-          scaleFactor={scaleFactor}
-          toast={renderProps.toast}
-          variant={variant}
-        >
-          {indicator === null ? null : isLoading ? (
-            <ToastIndicator variant={variant}>
-              <Spinner color="current" size="sm" />
-            </ToastIndicator>
-          ) : (
-            <ToastIndicator variant={variant}>{indicator}</ToastIndicator>
-          )}
-          <ToastContent>
-            {!!title && <ToastTitle>{title}</ToastTitle>}
-            {!!description && <ToastDescription>{description}</ToastDescription>}
-          </ToastContent>
-          {actionProps?.children ? (
-            <ToastActionButton {...actionProps}>{actionProps.children}</ToastActionButton>
-          ) : null}
-          <ToastCloseButton />
-        </Toast>
-      );
-    },
-    [placement, scaleFactor],
-  );
-
   const contextValue = useMemo<ToastContext>(
     () => ({
       exitingKeys,
@@ -809,8 +779,6 @@ const ToastProvider = <T extends object = ToastContentValue>({
     (userStyle) =>
       ({
         "--gap": `${gap}px`,
-        "--placement": placement,
-        "--scale-factor": scaleFactor,
         "--toast-width": typeof width === "number" ? `${width}px` : width,
         ...userStyle,
       }) as CSSProperties,
@@ -836,7 +804,7 @@ const ToastProvider = <T extends object = ToastContentValue>({
         return (
           <ToastContext value={contextValue}>
             {typeof children === "undefined"
-              ? getDefaultChildren(renderProps)
+              ? renderDefaultToast(renderProps.toast)
               : typeof children === "function"
                 ? children(renderPropsWithIsLoading)
                 : children}

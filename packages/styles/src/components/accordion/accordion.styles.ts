@@ -23,10 +23,4 @@ export const accordionVariants = tv({
   },
 });
 
-// Render props that should be excluded from AccordionVariants (framework-specific)
-type DisclosureRenderPropsKeys = "isExpanded" | "isDisabled" | "state";
-
-export type AccordionVariants = Omit<
-  VariantProps<typeof accordionVariants>,
-  DisclosureRenderPropsKeys
->;
+export type AccordionVariants = VariantProps<typeof accordionVariants>;

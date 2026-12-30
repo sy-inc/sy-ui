@@ -9,10 +9,6 @@
   overflow: clip;
   overflow-clip-margin: 0.5rem;
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
   transition: height 250ms var(--ease-out-fluid);
   @apply motion-reduce:transition-none;
 

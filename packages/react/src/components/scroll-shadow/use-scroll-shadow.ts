@@ -36,16 +36,23 @@ export const writeScrollState = (
 };
 
 export interface UseScrollShadowProps {
-  containerRef: RefObject<HTMLElement>;
+  containerRef: RefObject<HTMLElement | null>;
   orientation: "vertical" | "horizontal";
-  offset: number;
-  visibility: ScrollShadowVisibility;
-  isEnabled: boolean;
+  offset?: number;
+  visibility?: ScrollShadowVisibility;
+  isEnabled?: boolean;
   onVisibilityChange?: (visibility: ScrollShadowVisibility) => void;
 }
 
 export const useScrollShadow = (props: UseScrollShadowProps) => {
-  const {containerRef, isEnabled, offset, onVisibilityChange, orientation, visibility} = props;
+  const {
+    containerRef,
+    isEnabled = true,
+    offset = 0,
+    onVisibilityChange,
+    orientation,
+    visibility = "auto",
+  } = props;
 
   // Consumers usually pass an inline callback. Reading it through a ref keeps
   // checkOverflow stable, so the scroll listener and ResizeObserver are not

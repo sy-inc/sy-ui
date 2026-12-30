@@ -1,6 +1,6 @@
 "use client";
 
-import type {ComponentPropsWithRef, ReactNode, Ref, RefObject} from "react";
+import type {ComponentPropsWithRef, ReactNode, Ref} from "react";
 import type {Country} from "react-phone-number-input";
 
 import {mergeRefs} from "@react-aria/utils";
@@ -414,11 +414,8 @@ const InputPhoneCountryList = ({
   const mergedRef = React.useMemo(() => mergeRefs(listRef, ref), [ref]);
 
   useScrollShadow({
-    containerRef: listRef as RefObject<HTMLElement>,
-    isEnabled: true,
-    offset: 0,
+    containerRef: listRef,
     orientation: "vertical",
-    visibility: "auto",
   });
 
   return (

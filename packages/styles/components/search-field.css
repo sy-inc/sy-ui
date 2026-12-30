@@ -34,10 +34,6 @@
   --field-fill: var(--field-fill-rest);
   background-color: var(--field-fill);
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
   transition:
     background-color 150ms var(--ease-smooth),
     border-color 150ms var(--ease-smooth),
